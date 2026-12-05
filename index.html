@@ -35,12 +35,15 @@
       min-height: 100vh;
     }
 
-    header {
+    .top-chrome {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(13, 13, 16, 0.92);
+      z-index: 40;
+      background: rgba(13, 13, 16, 0.96);
       backdrop-filter: blur(10px);
+    }
+
+    header {
       border-bottom: 1px solid var(--border);
       padding: 12px 20px;
       display: flex;
@@ -154,11 +157,6 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
-        position: sticky;
-        top: 98px;
-        z-index: 25;
-        background: rgba(13, 13, 16, 0.96);
-        backdrop-filter: blur(10px);
         padding: 8px 12px;
         border-bottom: 1px solid var(--border);
       }
@@ -213,6 +211,9 @@
 
     /* Kalendarz tygodniowy — jeden wspólny kontener 2D dla przewijania góra/dół i lewo/prawo */
     .calendar-wrapper {
+      position: relative;
+      z-index: 1;
+      isolation: isolate;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -839,23 +840,25 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="./icon.png" alt="Salka Prób" class="brand-icon" />
-      SALKA PRÓB — GRAFIK
-    </div>
-    <div class="week-nav">
-      <button id="prevWeekBtn" title="Poprzedni tydzień">◀</button>
-      <button id="todayBtn">Dziś</button>
-      <div id="weekLabel" class="week-label">...</div>
-      <button id="nextWeekBtn" title="Następny tydzień">▶</button>
-    </div>
-  </header>
+  <div class="top-chrome">
+    <header>
+      <div class="brand">
+        <img src="./icon.png" alt="Salka Prób" class="brand-icon" />
+        SALKA PRÓB — GRAFIK
+      </div>
+      <div class="week-nav">
+        <button id="prevWeekBtn" title="Poprzedni tydzień">◀</button>
+        <button id="todayBtn">Dziś</button>
+        <div id="weekLabel" class="week-label">...</div>
+        <button id="nextWeekBtn" title="Następny tydzień">▶</button>
+      </div>
+    </header>
 
-  <nav class="mobile-tabs" aria-label="Widok mobilny">
-    <button id="tabCalendarBtn" type="button" class="mobile-tab-btn active">Kalendarz</button>
-    <button id="tabFormBtn" type="button" class="mobile-tab-btn">Zarezerwuj / Próby</button>
-  </nav>
+    <nav class="mobile-tabs" aria-label="Widok mobilny">
+      <button id="tabCalendarBtn" type="button" class="mobile-tab-btn active">Kalendarz</button>
+      <button id="tabFormBtn" type="button" class="mobile-tab-btn">Zarezerwuj / Próby</button>
+    </nav>
+  </div>
 
   <main id="mainLayout" class="layout" data-mobile-view="calendar">
     <section class="card calendar-wrapper">
@@ -1024,14 +1027,7 @@
     const mainLayout = document.getElementById('mainLayout');
     const tabCalendarBtn = document.getElementById('tabCalendarBtn');
     const tabFormBtn = document.getElementById('tabFormBtn');
-    const siteHeader = document.querySelector('header');
-    const mobileTabsBar = document.querySelector('.mobile-tabs');
 
-    function syncMobileTabsOffset() {
-      if (siteHeader && mobileTabsBar) {
-        mobileTabsBar.style.top = `${siteHeader.offsetHeight}px`;
-      }
-    }
 
     function setMobileView(view) {
       if (!mainLayout) return;
@@ -1045,7 +1041,6 @@
 
     tabCalendarBtn.addEventListener('click', () => setMobileView('calendar'));
     tabFormBtn.addEventListener('click', () => setMobileView('form'));
-    window.addEventListener('resize', syncMobileTabsOffset);
 
     const availBox = document.getElementById('availBox');
     const availTitle = document.getElementById('availTitle');
@@ -1884,7 +1879,6 @@
     };
 
     // Start aplikacji
-    syncMobileTabsOffset();
     initForm();
     renderCalendar();
     timelineScroll.scrollTop = 9 * 48;

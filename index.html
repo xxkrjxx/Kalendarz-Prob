@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Salka Prób — Grafik</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -56,12 +58,12 @@
       letter-spacing: 0.5px;
     }
 
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
 
     .week-nav {
@@ -111,18 +113,9 @@
 
     .btn-danger:hover { background: #991b1b; }
 
-    .config-warning {
-      background: #451a03;
-      border-bottom: 1px solid #b45309;
-      color: #fde68a;
-      padding: 10px 20px;
-      font-size: 0.9rem;
-      display: none;
-    }
-
     .layout {
       display: grid;
-      grid-template-columns: 1fr 350px;
+      grid-template-columns: 1fr 360px;
       gap: 20px;
       padding: 20px;
       max-width: 1600px;
@@ -328,6 +321,18 @@
       gap: 8px;
     }
 
+    .pin-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .pin-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     .quick-chips {
       display: flex;
       flex-wrap: wrap;
@@ -368,7 +373,7 @@
 
     .msg {
       margin-top: 10px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       border-radius: 8px;
       font-size: 0.85rem;
       display: none;
@@ -410,7 +415,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.74);
       display: none;
       align-items: center;
       justify-content: center;
@@ -426,12 +431,31 @@
       border-radius: 14px;
       padding: 20px;
       width: 100%;
-      max-width: 390px;
+      max-width: 400px;
     }
 
     .modal h3 { font-size: 1.15rem; margin-bottom: 8px; }
     .modal-info { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
     .modal-info strong { color: var(--text); }
+
+    .cancel-box {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 10px;
+    }
+
+    .pin-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px dashed var(--accent);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #fff;
+    }
 
     .modal-actions {
       display: flex;
@@ -442,13 +466,9 @@
   </style>
 </head>
 <body>
-  <div id="configWarning" class="config-warning">
-    Brak kluczy Supabase. Wklej <code>SUPABASE_URL</code> i <code>SUPABASE_ANON_KEY</code> w pliku <code>index.html</code>.
-  </div>
-
   <header>
     <div class="brand">
-      <span class="brand-dot"></span>
+      <img src="./icon.png" alt="Salka Prób" class="brand-icon" />
       SALKA PRÓB — GRAFIK
     </div>
     <div class="week-nav">
@@ -512,8 +532,12 @@
           </div>
 
           <div class="field">
-            <label for="pinInput">PIN do odwołania (opcjonalnie)</label>
-            <input id="pinInput" type="text" inputmode="numeric" placeholder="np. 1234 (puste = każdy może odwołać)" maxlength="12" />
+            <label for="pinInput">PIN do odwołania (wymagany)</label>
+            <div class="pin-row">
+              <input id="pinInput" type="text" inputmode="numeric" placeholder="Wpisz min. 4 cyfry lub wylosuj" required minlength="4" maxlength="12" />
+              <button id="randomPinBtn" type="button" title="Wylosuj 4-cyfrowy PIN">Losuj</button>
+            </div>
+            <div class="pin-hint">Zapamiętaj PIN — będzie potrzebny, jeśli zechcesz odwołać tę próbę.</div>
           </div>
 
           <button id="submitBtn" type="submit" class="btn-primary">Zapisz termin</button>
@@ -522,7 +546,7 @@
       </section>
 
       <section class="card upcoming-card">
-        <h3>Najbliższe próby</h3>
+        <h3>Najbliższe próby (kliknij, aby zobaczyć / odwołać)</h3>
         <div id="upcomingList" class="upcoming-list">
           <div style="color: var(--muted); font-size: 0.85rem;">Ładowanie...</div>
         </div>
@@ -530,18 +554,41 @@
     </aside>
   </main>
 
+  <!-- Modal szczegółów i odwołania z PIN-em -->
   <div id="detailModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="modalTitle"></h3>
       <div id="modalInfo" class="modal-info"></div>
-      <div id="modalPinWrap" class="field" style="display:none;">
-        <label for="modalPinInput">Podaj PIN, aby odwołać tę próbę</label>
-        <input id="modalPinInput" type="password" inputmode="numeric" placeholder="PIN" />
+
+      <div id="cancelBox" class="cancel-box">
+        <div id="modalPinWrap" class="field">
+          <label for="modalPinInput">Wpisz PIN, aby odwołać tę próbę</label>
+          <input id="modalPinInput" type="password" inputmode="numeric" placeholder="Podaj PIN rezerwacji" autocomplete="off" />
+        </div>
+        <div id="modalMsg" class="msg"></div>
       </div>
-      <div id="modalMsg" class="msg"></div>
+
       <div class="modal-actions">
         <button id="closeModalBtn" type="button">Zamknij</button>
         <button id="deleteBookingBtn" type="button" class="btn-danger">Odwołaj próbę</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal potwierdzenia z przypomnieniem PIN-u -->
+  <div id="confirmPinModal" class="modal-backdrop">
+    <div class="modal" style="text-align: center;">
+      <h3>Próba zarezerwowana!</h3>
+      <div id="confirmPinText" class="modal-info" style="margin-top: 8px;"></div>
+      <div>
+        <div style="font-size: 0.8rem; color: var(--muted);">Twój PIN do odwołania:</div>
+        <div id="confirmPinCode" class="pin-badge">----</div>
+      </div>
+      <div class="pin-hint" style="margin-top: 10px;">
+        Zapisz ten PIN. Jeśli go zapomnisz, skontaktuj się z administratorem salki.
+      </div>
+      <div class="modal-actions" style="justify-content: center; margin-top: 16px;">
+        <button id="closeConfirmPinBtn" type="button" class="btn-primary" style="width: auto; padding: 9px 24px;">Rozumiem</button>
       </div>
     </div>
   </div>
@@ -554,12 +601,7 @@
     const COLORS = ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#9333ea', '#0891b2'];
     const DAY_NAMES = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
 
-    const isConfigured = SUPABASE_URL.startsWith('http') && !SUPABASE_ANON_KEY.includes('TWOJ_');
-    const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
-    if (!isConfigured) {
-      document.getElementById('configWarning').style.display = 'block';
-    }
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentWeekStart = getMonday(new Date());
     let bookings = [];
@@ -580,9 +622,11 @@
     const endTime = document.getElementById('endTime');
     const notesInput = document.getElementById('notesInput');
     const pinInput = document.getElementById('pinInput');
+    const randomPinBtn = document.getElementById('randomPinBtn');
     const formMsg = document.getElementById('formMsg');
     const submitBtn = document.getElementById('submitBtn');
     const recentChips = document.getElementById('recentChips');
+
     const detailModal = document.getElementById('detailModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalInfo = document.getElementById('modalInfo');
@@ -590,10 +634,18 @@
     const modalPinInput = document.getElementById('modalPinInput');
     const modalMsg = document.getElementById('modalMsg');
 
+    const confirmPinModal = document.getElementById('confirmPinModal');
+    const confirmPinText = document.getElementById('confirmPinText');
+    const confirmPinCode = document.getElementById('confirmPinCode');
+
     // Pomocniki dat
     function pad(n) { return String(n).padStart(2, '0'); }
     function toDateInput(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
     function toTimeInput(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+    function generatePin() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
 
     function getMonday(date) {
       const d = new Date(date);
@@ -642,7 +694,7 @@
       el.className = 'msg';
     }
 
-    // Inicjalizacja kolorów i domyślnych godzin w formularzu
+    // Inicjalizacja formularza
     function initForm() {
       const picker = document.getElementById('colorPicker');
       picker.innerHTML = '';
@@ -665,6 +717,10 @@
       setFormRange(now, new Date(now.getTime() + 3 * 3600000));
     }
 
+    randomPinBtn.addEventListener('click', () => {
+      pinInput.value = generatePin();
+    });
+
     function setFormRange(start, end) {
       startDate.value = toDateInput(start);
       startTime.value = toTimeInput(start);
@@ -684,7 +740,7 @@
       });
     });
 
-    // Automatyczne przestawienie daty końca na kolejny dzień, gdy godzina końca < godzina startu
+    // Automatyczne przestawienie daty końca na kolejny dzień, gdy godzina końca <= godzina startu
     function autoAdjustEnd() {
       if (!startDate.value || !startTime.value || !endDate.value || !endTime.value) return;
       const s = parseLocal(startDate.value, startTime.value);
@@ -826,14 +882,13 @@
               <div class="upcoming-who">${escapeHtml(b.who)}</div>
               <div class="upcoming-when">${formatRange(b._start, b._end)}</div>
             </div>
-            <span style="font-size:0.75rem; color:var(--muted);">Szczegóły</span>
+            <span style="font-size:0.75rem; color:var(--muted);">Odwołaj / Info</span>
           `;
           item.onclick = () => openDetailModal(b);
           upcomingList.appendChild(item);
         });
       }
 
-      // Podpowiedzi nazw zespołów na podstawie dotychczasowych wpisów
       const uniqueNames = [...new Set(bookings.map(b => b.who.trim()))].slice(0, 6);
       recentChips.innerHTML = '';
       uniqueNames.forEach(name => {
@@ -847,7 +902,6 @@
 
     // Pobieranie danych z Supabase
     async function loadBookings() {
-      if (!sb) return;
       const rangeStart = addDays(currentWeekStart, -7).toISOString();
       const rangeEnd = addDays(currentWeekStart, 30).toISOString();
 
@@ -873,19 +927,19 @@
       renderUpcomingAndChips();
     }
 
-    // Zapis nowej rezerwacji
+    // Zapis nowej rezerwacji z obowiązkowym PIN-em
     bookingForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearMsg(formMsg);
-      if (!sb) return showMsg(formMsg, 'Najpierw podepnij klucze Supabase.', 'error');
 
       const who = whoInput.value.trim();
       const s = parseLocal(startDate.value, startTime.value);
       const en = parseLocal(endDate.value, endTime.value);
-      const pin = pinInput.value.trim() || null;
+      const pin = pinInput.value.trim();
       const notes = notesInput.value.trim() || null;
 
       if (!who) return showMsg(formMsg, 'Wpisz nazwę zespołu lub imię.', 'error');
+      if (pin.length < 4) return showMsg(formMsg, 'PIN musi mieć co najmniej 4 znaki (np. 4 cyfry).', 'error');
       if (isNaN(s) || isNaN(en)) return showMsg(formMsg, 'Nieprawidłowa data lub godzina.', 'error');
       if (en <= s) return showMsg(formMsg, 'Godzina zakończenia musi być późniejsza niż rozpoczęcia.', 'error');
       if ((en - s) > 24 * 3600000) return showMsg(formMsg, 'Maksymalna długość jednej rezerwacji to 24 godziny.', 'error');
@@ -921,7 +975,11 @@
         return;
       }
 
-      showMsg(formMsg, 'Termin zapisany!', 'ok');
+      // Pokaż modal z potwierdzeniem i przypomnieniem PIN-u
+      confirmPinText.innerHTML = `<strong>${escapeHtml(who)}</strong><br/>${formatRange(s, en)}`;
+      confirmPinCode.textContent = pin;
+      confirmPinModal.classList.add('open');
+
       notesInput.value = '';
       pinInput.value = '';
       await loadBookings();
@@ -940,8 +998,10 @@
       `;
 
       modalPinInput.value = '';
+      // Jeśli rezerwacja ma PIN (każda nowa ma obowiązkowo), wymagaj jego wpisania
       modalPinWrap.style.display = b.pin ? 'block' : 'none';
       detailModal.classList.add('open');
+      if (b.pin) setTimeout(() => modalPinInput.focus(), 50);
     }
 
     function closeModal() {
@@ -954,12 +1014,25 @@
       if (e.target === detailModal) closeModal();
     });
 
+    document.getElementById('closeConfirmPinBtn').onclick = () => {
+      confirmPinModal.classList.remove('open');
+    };
+    confirmPinModal.addEventListener('click', (e) => {
+      if (e.target === confirmPinModal) confirmPinModal.classList.remove('open');
+    });
+
     document.getElementById('deleteBookingBtn').onclick = async () => {
-      if (!activeBooking || !sb) return;
+      if (!activeBooking) return;
       clearMsg(modalMsg);
 
-      if (activeBooking.pin && modalPinInput.value.trim() !== activeBooking.pin) {
-        return showMsg(modalMsg, 'Nieprawidłowy PIN.', 'error');
+      if (activeBooking.pin) {
+        const entered = modalPinInput.value.trim();
+        if (!entered) {
+          return showMsg(modalMsg, 'Wpisz PIN, aby odwołać tę próbę.', 'error');
+        }
+        if (entered !== activeBooking.pin) {
+          return showMsg(modalMsg, 'Nieprawidłowy PIN. Jeśli go nie pamiętasz, poproś administratora.', 'error');
+        }
       }
 
       const { error } = await sb.from('bookings').delete().eq('id', activeBooking.id);
@@ -988,16 +1061,14 @@
     // Start aplikacji
     initForm();
     renderCalendar();
-    timelineScroll.scrollTop = 9 * 48; // Domyślny widok od 09:00
+    timelineScroll.scrollTop = 9 * 48;
 
-    if (sb) {
-      loadBookings();
-      sb.channel('bookings-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
-          loadBookings();
-        })
-        .subscribe();
-    }
+    loadBookings();
+    sb.channel('bookings-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+        loadBookings();
+      })
+      .subscribe();
 
     // Rejestracja Service Workera (PWA)
     if ('serviceWorker' in navigator) {

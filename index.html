@@ -200,6 +200,69 @@
         -webkit-overflow-scrolling: touch;
         touch-action: pan-x pan-y;
       }
+
+      .touch-selection-bar.visible {
+        display: flex;
+      }
+    }
+
+    .touch-selection-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .touch-selection-bar.conflict {
+      background: rgba(127, 29, 29, 0.45);
+      border-top-color: #dc2626;
+    }
+
+    .touch-sel-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .touch-sel-main {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .touch-sel-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .touch-selection-bar.conflict .touch-sel-sub {
+      color: #fca5a5;
+    }
+
+    .touch-sel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .touch-sel-btn {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    .touch-sel-btn.go {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     .card {
@@ -868,6 +931,16 @@
           <div id="timelineGrid" class="timeline-grid"></div>
         </div>
       </div>
+      <div id="touchSelectionBar" class="touch-selection-bar">
+        <div class="touch-sel-text">
+          <span id="touchSelMain" class="touch-sel-main"></span>
+          <span id="touchSelSub" class="touch-sel-sub"></span>
+        </div>
+        <div class="touch-sel-actions">
+          <button id="touchSelResetBtn" type="button" class="touch-sel-btn">Reset</button>
+          <button id="touchSelGoBtn" type="button" class="touch-sel-btn go">Zarezerwuj →</button>
+        </div>
+      </div>
     </section>
 
     <aside class="sidebar">
@@ -1005,6 +1078,7 @@
     let activeBooking = null;
     let dragState = null;
     let lastPointerType = 'mouse';
+    let touchSelectAnchor = null;
 
     // Elementy DOM
     const daysHeader = document.getElementById('daysHeader');
@@ -1027,6 +1101,31 @@
     const mainLayout = document.getElementById('mainLayout');
     const tabCalendarBtn = document.getElementById('tabCalendarBtn');
     const tabFormBtn = document.getElementById('tabFormBtn');
+    const touchSelectionBar = document.getElementById('touchSelectionBar');
+    const touchSelMain = document.getElementById('touchSelMain');
+    const touchSelSub = document.getElementById('touchSelSub');
+    const touchSelResetBtn = document.getElementById('touchSelResetBtn');
+    const touchSelGoBtn = document.getElementById('touchSelGoBtn');
+
+    function updateTouchBar(visible, mainText, subText, isConflict = false) {
+      if (!touchSelectionBar) return;
+      touchSelectionBar.classList.toggle('visible', visible);
+      touchSelectionBar.classList.toggle('conflict', isConflict);
+      if (visible) {
+        touchSelMain.textContent = mainText;
+        touchSelSub.textContent = subText;
+      }
+    }
+
+    touchSelResetBtn.addEventListener('click', () => {
+      touchSelectAnchor = null;
+      updateTouchBar(false, '', '');
+    });
+
+    touchSelGoBtn.addEventListener('click', () => {
+      touchSelectAnchor = null;
+      setMobileView('form');
+    });
 
 
     function setMobileView(view) {
@@ -1602,19 +1701,63 @@
           renderAvailabilityBox(formDayBookings.length ? formDayBookings : bookings);
         });
 
-        // Pojedyncze tapnięcie na ekranie dotykowym
+        // Wybór 2-tapowy na ekranie dotykowym (1. klik = start, 2. klik = koniec; zostajesz w kalendarzu)
         col.addEventListener('click', (ev) => {
           if (lastPointerType !== 'touch') return;
           if (isPast) return;
           if (ev.target.closest('.booking-block')) return;
-          const clickedStart = getSnappedDateFromPointer(col, dayStart, ev.clientY);
-          const safeStart = clickedStart.getTime() >= dayEnd.getTime()
-            ? new Date(dayEnd.getTime() - 30 * 60000)
-            : clickedStart;
-          const clickedEnd = new Date(safeStart.getTime() + 180 * 60000);
-          setFormRange(safeStart, clickedEnd);
-          if (window.innerWidth <= 1024) {
-            setMobileView('form');
+
+          const tapped = getSnappedDateFromPointer(col, dayStart, ev.clientY);
+          const allKnown = formDayBookings.length ? formDayBookings : bookings;
+
+          if (!touchSelectAnchor) {
+            // Pierwsze tapnięcie: ustaw początek i czekaj na godzinę końca
+            const safeStart = tapped.getTime() >= dayEnd.getTime()
+              ? new Date(dayEnd.getTime() - 30 * 60000)
+              : tapped;
+            touchSelectAnchor = safeStart;
+            const previewEnd = new Date(safeStart.getTime() + 60 * 60000);
+            setFormRange(safeStart, previewEnd);
+
+            const hasConflict = allKnown.some(b => safeStart < b._end && previewEnd > b._start);
+            updateTouchBar(
+              true,
+              `Start: ${formatShortDate(safeStart)} · ${toTimeInput(safeStart)}`,
+              'Kliknij godzinę końca w kalendarzu',
+              hasConflict
+            );
+          } else {
+            // Drugie tapnięcie: ustaw zakres od startu do końca (obsługuje też zaznaczenie w górę i przez północ)
+            const diffMs = Math.abs(tapped.getTime() - touchSelectAnchor.getTime());
+            if (diffMs === 0 || diffMs > 24 * 3600000) {
+              // Jeśli kliknięto tę samą godzinę lub ponad 24h dalej — zacznij nowy wybór
+              const safeStart = tapped.getTime() >= dayEnd.getTime()
+                ? new Date(dayEnd.getTime() - 30 * 60000)
+                : tapped;
+              touchSelectAnchor = safeStart;
+              const previewEnd = new Date(safeStart.getTime() + 60 * 60000);
+              setFormRange(safeStart, previewEnd);
+              updateTouchBar(
+                true,
+                `Start: ${formatShortDate(safeStart)} · ${toTimeInput(safeStart)}`,
+                'Kliknij godzinę końca w kalendarzu',
+                false
+              );
+              return;
+            }
+
+            const selStart = tapped > touchSelectAnchor ? touchSelectAnchor : tapped;
+            const selEnd = tapped > touchSelectAnchor ? tapped : touchSelectAnchor;
+            touchSelectAnchor = null;
+            setFormRange(selStart, selEnd);
+
+            const hasConflict = allKnown.some(b => selStart < b._end && selEnd > b._start);
+            updateTouchBar(
+              true,
+              `Wybrano: ${formatRange(selStart, selEnd)}`,
+              hasConflict ? 'Uwaga: kolizja z inną próbą!' : 'Gotowe — przejdź do „Zarezerwuj / Próby”',
+              hasConflict
+            );
           }
         });
 
@@ -1788,6 +1931,8 @@
 
       notesInput.value = '';
       pinInput.value = '';
+      touchSelectAnchor = null;
+      updateTouchBar(false, '', '');
       await loadBookings();
     });
 

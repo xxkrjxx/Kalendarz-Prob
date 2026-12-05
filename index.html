@@ -196,14 +196,11 @@
       }
 
       .timeline-scroll {
-        height: calc(100dvh - 210px);
+        height: calc(100dvh - 195px);
         min-height: 360px;
-        overscroll-behavior: contain;
+        overflow: auto;
         -webkit-overflow-scrolling: touch;
-      }
-
-      .calendar-wrapper {
-        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
       }
     }
 
@@ -214,9 +211,9 @@
       overflow: hidden;
     }
 
-    /* Kalendarz tygodniowy */
+    /* Kalendarz tygodniowy — jeden wspólny kontener 2D dla przewijania góra/dół i lewo/prawo */
     .calendar-wrapper {
-      overflow-x: auto;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
     }
@@ -226,10 +223,22 @@
     }
 
     .days-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
       display: grid;
       grid-template-columns: 56px repeat(7, 1fr);
       border-bottom: 1px solid var(--border);
       background: var(--surface-2);
+    }
+
+    .day-head-corner {
+      position: sticky;
+      left: 0;
+      z-index: 26;
+      background: var(--surface-2);
+      border-left: none;
+      border-right: 1px solid var(--border);
     }
 
     .day-head {
@@ -263,8 +272,10 @@
     .timeline-scroll {
       height: calc(100vh - 150px);
       min-height: 520px;
-      max-height: calc(var(--hour-height) * 24);
-      overflow-y: auto;
+      max-height: calc(var(--hour-height) * 24 + 54px);
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
       position: relative;
       scrollbar-width: thin;
       scrollbar-color: #3a3a4a var(--surface);
@@ -300,8 +311,11 @@
     }
 
     .hours-col {
-      position: relative;
+      position: sticky;
+      left: 0;
+      z-index: 18;
       background: var(--surface);
+      border-right: 1px solid var(--border);
     }
 
     .hour-label {
@@ -845,9 +859,9 @@
 
   <main id="mainLayout" class="layout" data-mobile-view="calendar">
     <section class="card calendar-wrapper">
-      <div class="calendar-inner">
-        <div id="daysHeader" class="days-header"></div>
-        <div id="timelineScroll" class="timeline-scroll">
+      <div id="timelineScroll" class="timeline-scroll">
+        <div class="calendar-inner">
+          <div id="daysHeader" class="days-header"></div>
           <div id="timelineGrid" class="timeline-grid"></div>
         </div>
       </div>
@@ -1524,7 +1538,7 @@
       const todayStr = toDateInput(now);
 
       // Nagłówek dni
-      let headHtml = '<div class="day-head" style="border-left:none;"></div>';
+      let headHtml = '<div class="day-head day-head-corner"></div>';
       for (let i = 0; i < 7; i++) {
         const d = addDays(currentWeekStart, i);
         const isToday = toDateInput(d) === todayStr;

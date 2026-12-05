@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Salka Prób — Grafik</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0d0d10;
+      --surface: #16161c;
+      --surface-2: #1f1f28;
+      --border: #2a2a36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --hour-height: 48px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 13, 16, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .week-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      min-width: 170px;
+      text-align: center;
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    button:hover { border-color: #4b4b60; background: #272733; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 11px;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-danger {
+      background: #7f1d1d;
+      border-color: #991b1b;
+      color: #fecaca;
+    }
+
+    .btn-danger:hover { background: #991b1b; }
+
+    .config-warning {
+      background: #451a03;
+      border-bottom: 1px solid #b45309;
+      color: #fde68a;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Kalendarz tygodniowy */
+    .calendar-wrapper {
+      overflow-x: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .calendar-inner {
+      min-width: 720px;
+    }
+
+    .days-header {
+      display: grid;
+      grid-template-columns: 56px repeat(7, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .day-head {
+      padding: 10px 6px;
+      text-align: center;
+      border-left: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .day-head.today {
+      background: rgba(225, 29, 72, 0.14);
+      color: #fda4af;
+    }
+
+    .day-head .day-name {
+      display: block;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    .day-head.today .day-name { color: #fb7185; }
+    .day-head .day-num { font-size: 1.05rem; font-weight: 700; }
+
+    .timeline-scroll {
+      height: 68vh;
+      min-height: 460px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: 56px repeat(7, 1fr);
+      height: calc(var(--hour-height) * 24);
+      position: relative;
+    }
+
+    .hours-col {
+      position: relative;
+      background: var(--surface);
+    }
+
+    .hour-label {
+      height: var(--hour-height);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: right;
+      padding: 2px 8px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .day-col {
+      position: relative;
+      border-left: 1px solid var(--border);
+      background-image: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.06) 1px,
+        transparent 1px,
+        transparent 50%,
+        rgba(255, 255, 255, 0.025) 50%,
+        rgba(255, 255, 255, 0.025) calc(50% + 1px),
+        transparent calc(50% + 1px)
+      );
+      background-size: 100% var(--hour-height);
+      cursor: crosshair;
+    }
+
+    .day-col.today-col {
+      background-color: rgba(225, 29, 72, 0.03);
+    }
+
+    .now-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .now-line::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .booking-block {
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.76rem;
+      overflow: hidden;
+      cursor: pointer;
+      z-index: 10;
+      border-left: 3px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+
+    .booking-block:hover {
+      filter: brightness(1.12);
+      z-index: 20;
+    }
+
+    .booking-title {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+
+    .booking-time {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+    }
+
+    /* Panel boczny (formularz + lista) */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-card { padding: 18px; }
+    .form-card h2 { font-size: 1.05rem; margin-bottom: 14px; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="password"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color-scheme: dark;
+    }
+
+    input:focus { outline: none; border-color: var(--accent); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+
+    .colors {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .color-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+    }
+
+    .color-btn.active {
+      border-color: #fff;
+      transform: scale(1.12);
+    }
+
+    .msg {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .msg.error { display: block; background: rgba(220, 38, 38, 0.16); border: 1px solid #dc2626; color: #fca5a5; }
+    .msg.ok { display: block; background: rgba(22, 163, 74, 0.16); border: 1px solid #16a34a; color: #86efac; }
+
+    /* Lista najbliższych prób */
+    .upcoming-card { padding: 16px; }
+    .upcoming-card h3 { font-size: 0.95rem; margin-bottom: 10px; color: var(--muted); }
+
+    .upcoming-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .upcoming-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upcoming-item:hover { border-color: #4b4b60; }
+    .upcoming-who { font-weight: 700; font-size: 0.9rem; }
+    .upcoming-when { font-size: 0.78rem; color: var(--muted); }
+
+    /* Modal szczegółów / odwołania */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .modal h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .modal-info { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-info strong { color: var(--text); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="configWarning" class="config-warning">
+    Brak kluczy Supabase. Wklej <code>SUPABASE_URL</code> i <code>SUPABASE_ANON_KEY</code> w pliku <code>index.html</code>.
+  </div>
+
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      SALKA PRÓB — GRAFIK
+    </div>
+    <div class="week-nav">
+      <button id="prevWeekBtn" title="Poprzedni tydzień">◀</button>
+      <button id="todayBtn">Dziś</button>
+      <div id="weekLabel" class="week-label">...</div>
+      <button id="nextWeekBtn" title="Następny tydzień">▶</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card calendar-wrapper">
+      <div class="calendar-inner">
+        <div id="daysHeader" class="days-header"></div>
+        <div id="timelineScroll" class="timeline-scroll">
+          <div id="timelineGrid" class="timeline-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="card form-card">
+        <h2>Zarezerwuj salkę</h2>
+        <form id="bookingForm">
+          <div class="field">
+            <label for="whoInput">Kto (zespół lub imię)</label>
+            <input id="whoInput" type="text" placeholder="np. Zespół X / Kuba" required maxlength="60" />
+            <div id="recentChips" class="quick-chips"></div>
+          </div>
+
+          <div class="field">
+            <label>Początek</label>
+            <div class="row-2">
+              <input id="startDate" type="date" required />
+              <input id="startTime" type="time" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Koniec (może być następnego dnia)</label>
+            <div class="row-2">
+              <input id="endDate" type="date" required />
+              <input id="endTime" type="time" required />
+            </div>
+            <div class="quick-chips">
+              <span class="chip" data-add="120">+2h</span>
+              <span class="chip" data-add="180">+3h</span>
+              <span class="chip" data-add="240">+4h</span>
+              <span class="chip" data-add="300">+5h</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notesInput">Notatka (opcjonalnie)</label>
+            <input id="notesInput" type="text" placeholder="np. próba przed koncertem" maxlength="100" />
+          </div>
+
+          <div class="field">
+            <label>Kolor w kalendarzu</label>
+            <div id="colorPicker" class="colors"></div>
+          </div>
+
+          <div class="field">
+            <label for="pinInput">PIN do odwołania (opcjonalnie)</label>
+            <input id="pinInput" type="text" inputmode="numeric" placeholder="np. 1234 (puste = każdy może odwołać)" maxlength="12" />
+          </div>
+
+          <button id="submitBtn" type="submit" class="btn-primary">Zapisz termin</button>
+          <div id="formMsg" class="msg"></div>
+        </form>
+      </section>
+
+      <section class="card upcoming-card">
+        <h3>Najbliższe próby</h3>
+        <div id="upcomingList" class="upcoming-list">
+          <div style="color: var(--muted); font-size: 0.85rem;">Ładowanie...</div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="modalTitle"></h3>
+      <div id="modalInfo" class="modal-info"></div>
+      <div id="modalPinWrap" class="field" style="display:none;">
+        <label for="modalPinInput">Podaj PIN, aby odwołać tę próbę</label>
+        <input id="modalPinInput" type="password" inputmode="numeric" placeholder="PIN" />
+      </div>
+      <div id="modalMsg" class="msg"></div>
+      <div class="modal-actions">
+        <button id="closeModalBtn" type="button">Zamknij</button>
+        <button id="deleteBookingBtn" type="button" class="btn-danger">Odwołaj próbę</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === KONFIGURACJA SUPABASE ===
+    const SUPABASE_URL = 'https://kbdpdrjdyjojfxiknbrk.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_WdjpU8sTPHXmoXHXBLGgjw_yNybaBZS';
+
+    const COLORS = ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#9333ea', '#0891b2'];
+    const DAY_NAMES = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
+
+    const isConfigured = SUPABASE_URL.startsWith('http') && !SUPABASE_ANON_KEY.includes('TWOJ_');
+    const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    if (!isConfigured) {
+      document.getElementById('configWarning').style.display = 'block';
+    }
+
+    let currentWeekStart = getMonday(new Date());
+    let bookings = [];
+    let selectedColor = COLORS[0];
+    let activeBooking = null;
+
+    // Elementy DOM
+    const daysHeader = document.getElementById('daysHeader');
+    const timelineGrid = document.getElementById('timelineGrid');
+    const timelineScroll = document.getElementById('timelineScroll');
+    const weekLabel = document.getElementById('weekLabel');
+    const upcomingList = document.getElementById('upcomingList');
+    const bookingForm = document.getElementById('bookingForm');
+    const whoInput = document.getElementById('whoInput');
+    const startDate = document.getElementById('startDate');
+    const startTime = document.getElementById('startTime');
+    const endDate = document.getElementById('endDate');
+    const endTime = document.getElementById('endTime');
+    const notesInput = document.getElementById('notesInput');
+    const pinInput = document.getElementById('pinInput');
+    const formMsg = document.getElementById('formMsg');
+    const submitBtn = document.getElementById('submitBtn');
+    const recentChips = document.getElementById('recentChips');
+    const detailModal = document.getElementById('detailModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalInfo = document.getElementById('modalInfo');
+    const modalPinWrap = document.getElementById('modalPinWrap');
+    const modalPinInput = document.getElementById('modalPinInput');
+    const modalMsg = document.getElementById('modalMsg');
+
+    // Pomocniki dat
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function toDateInput(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function toTimeInput(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+    function getMonday(date) {
+      const d = new Date(date);
+      d.setHours(0, 0, 0, 0);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function parseLocal(dateStr, timeStr) {
+      return new Date(`${dateStr}T${timeStr}:00`);
+    }
+
+    function formatShortDate(d) {
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
+    }
+
+    function formatRange(start, end) {
+      const sameDay = toDateInput(start) === toDateInput(end);
+      if (sameDay) {
+        return `${formatShortDate(start)} · ${toTimeInput(start)} – ${toTimeInput(end)}`;
+      }
+      return `${formatShortDate(start)} ${toTimeInput(start)} – ${formatShortDate(end)} ${toTimeInput(end)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showMsg(el, text, type) {
+      el.textContent = text;
+      el.className = `msg ${type}`;
+    }
+
+    function clearMsg(el) {
+      el.textContent = '';
+      el.className = 'msg';
+    }
+
+    // Inicjalizacja kolorów i domyślnych godzin w formularzu
+    function initForm() {
+      const picker = document.getElementById('colorPicker');
+      picker.innerHTML = '';
+      COLORS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'color-btn' + (c === selectedColor ? ' active' : '');
+        btn.style.background = c;
+        btn.onclick = () => {
+          selectedColor = c;
+          document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        };
+        picker.appendChild(btn);
+      });
+
+      const now = new Date();
+      now.setMinutes(now.getMinutes() < 30 ? 30 : 0, 0, 0);
+      if (now.getMinutes() === 0) now.setHours(now.getHours() + 1);
+      setFormRange(now, new Date(now.getTime() + 3 * 3600000));
+    }
+
+    function setFormRange(start, end) {
+      startDate.value = toDateInput(start);
+      startTime.value = toTimeInput(start);
+      endDate.value = toDateInput(end);
+      endTime.value = toTimeInput(end);
+    }
+
+    // Szybkie przyciski czasu trwania (+2h, +3h itd.)
+    document.querySelectorAll('[data-add]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (!startDate.value || !startTime.value) return;
+        const s = parseLocal(startDate.value, startTime.value);
+        const mins = Number(chip.dataset.add);
+        const e = new Date(s.getTime() + mins * 60000);
+        endDate.value = toDateInput(e);
+        endTime.value = toTimeInput(e);
+      });
+    });
+
+    // Automatyczne przestawienie daty końca na kolejny dzień, gdy godzina końca < godzina startu
+    function autoAdjustEnd() {
+      if (!startDate.value || !startTime.value || !endDate.value || !endTime.value) return;
+      const s = parseLocal(startDate.value, startTime.value);
+      const e = parseLocal(endDate.value, endTime.value);
+      if (e <= s) {
+        const nextDay = new Date(s);
+        const [eh, em] = endTime.value.split(':').map(Number);
+        nextDay.setHours(eh, em, 0, 0);
+        if (nextDay <= s) nextDay.setDate(nextDay.getDate() + 1);
+        endDate.value = toDateInput(nextDay);
+      }
+    }
+
+    startDate.addEventListener('change', () => {
+      if (!endDate.value || endDate.value < startDate.value) {
+        endDate.value = startDate.value;
+      }
+      autoAdjustEnd();
+    });
+    startTime.addEventListener('change', autoAdjustEnd);
+    endTime.addEventListener('change', autoAdjustEnd);
+
+    // Renderowanie kalendarza
+    function renderCalendar() {
+      const weekEnd = addDays(currentWeekStart, 6);
+      weekLabel.textContent = `${formatShortDate(currentWeekStart)} – ${formatShortDate(weekEnd)}.${weekEnd.getFullYear()}`;
+
+      const todayStr = toDateInput(new Date());
+
+      // Nagłówek dni
+      let headHtml = '<div class="day-head" style="border-left:none;"></div>';
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(currentWeekStart, i);
+        const isToday = toDateInput(d) === todayStr;
+        headHtml += `
+          <div class="day-head ${isToday ? 'today' : ''}">
+            <span class="day-name">${DAY_NAMES[i]}</span>
+            <span class="day-num">${d.getDate()}.${pad(d.getMonth() + 1)}</span>
+          </div>`;
+      }
+      daysHeader.innerHTML = headHtml;
+
+      // Siatka godzin
+      timelineGrid.innerHTML = '';
+
+      const hoursCol = document.createElement('div');
+      hoursCol.className = 'hours-col';
+      for (let h = 0; h < 24; h++) {
+        const lbl = document.createElement('div');
+        lbl.className = 'hour-label';
+        lbl.textContent = `${pad(h)}:00`;
+        hoursCol.appendChild(lbl);
+      }
+      timelineGrid.appendChild(hoursCol);
+
+      const now = new Date();
+
+      for (let i = 0; i < 7; i++) {
+        const dayStart = addDays(currentWeekStart, i);
+        const dayEnd = addDays(currentWeekStart, i + 1);
+        const isToday = toDateInput(dayStart) === todayStr;
+
+        const col = document.createElement('div');
+        col.className = 'day-col' + (isToday ? ' today-col' : '');
+
+        // Kliknięcie w puste miejsce ustawia datę i godzinę w formularzu
+        col.addEventListener('click', (ev) => {
+          if (ev.target.closest('.booking-block')) return;
+          const rect = col.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+          const totalMins = Math.floor((ratio * 1440) / 30) * 30;
+          const clickedStart = new Date(dayStart.getTime() + totalMins * 60000);
+          const clickedEnd = new Date(clickedStart.getTime() + 180 * 60000);
+          setFormRange(clickedStart, clickedEnd);
+          whoInput.focus();
+        });
+
+        // Czerwona linia aktualnej godziny
+        if (isToday) {
+          const pct = ((now - dayStart) / (dayEnd - dayStart)) * 100;
+          const line = document.createElement('div');
+          line.className = 'now-line';
+          line.style.top = `${pct}%`;
+          col.appendChild(line);
+        }
+
+        // Bloki rezerwacji (obsługa także prób przechodzących przez północ)
+        const dayBookings = bookings.filter(b => b._start < dayEnd && b._end > dayStart);
+        dayBookings.forEach(b => {
+          const visStart = b._start > dayStart ? b._start : dayStart;
+          const visEnd = b._end < dayEnd ? b._end : dayEnd;
+          const topPct = ((visStart - dayStart) / (dayEnd - dayStart)) * 100;
+          const heightPct = Math.max(1.8, ((visEnd - visStart) / (dayEnd - dayStart)) * 100);
+
+          const block = document.createElement('div');
+          block.className = 'booking-block';
+          block.style.top = `${topPct}%`;
+          block.style.height = `${heightPct}%`;
+          block.style.background = b.color || '#e11d48';
+
+          const isCrossDay = toDateInput(b._start) !== toDateInput(b._end);
+          const timeStr = isCrossDay
+            ? `${toTimeInput(b._start)} – ${toTimeInput(b._end)} (+1d)`
+            : `${toTimeInput(b._start)} – ${toTimeInput(b._end)}`;
+
+          block.innerHTML = `
+            <div class="booking-title">${escapeHtml(b.who)}</div>
+            <div class="booking-time">${timeStr}</div>
+          `;
+          block.onclick = (e) => {
+            e.stopPropagation();
+            openDetailModal(b);
+          };
+          col.appendChild(block);
+        });
+
+        timelineGrid.appendChild(col);
+      }
+    }
+
+    // Lista najbliższych prób + szybkie chipy zespołów
+    function renderUpcomingAndChips() {
+      const now = new Date();
+      const upcoming = bookings
+        .filter(b => b._end > now)
+        .sort((a, b) => a._start - b._start)
+        .slice(0, 12);
+
+      if (!upcoming.length) {
+        upcomingList.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem;">Brak zaplanowanych prób.</div>';
+      } else {
+        upcomingList.innerHTML = '';
+        upcoming.forEach(b => {
+          const item = document.createElement('div');
+          item.className = 'upcoming-item';
+          item.style.borderLeftColor = b.color || '#e11d48';
+          item.innerHTML = `
+            <div>
+              <div class="upcoming-who">${escapeHtml(b.who)}</div>
+              <div class="upcoming-when">${formatRange(b._start, b._end)}</div>
+            </div>
+            <span style="font-size:0.75rem; color:var(--muted);">Szczegóły</span>
+          `;
+          item.onclick = () => openDetailModal(b);
+          upcomingList.appendChild(item);
+        });
+      }
+
+      // Podpowiedzi nazw zespołów na podstawie dotychczasowych wpisów
+      const uniqueNames = [...new Set(bookings.map(b => b.who.trim()))].slice(0, 6);
+      recentChips.innerHTML = '';
+      uniqueNames.forEach(name => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = name;
+        chip.onclick = () => { whoInput.value = name; };
+        recentChips.appendChild(chip);
+      });
+    }
+
+    // Pobieranie danych z Supabase
+    async function loadBookings() {
+      if (!sb) return;
+      const rangeStart = addDays(currentWeekStart, -7).toISOString();
+      const rangeEnd = addDays(currentWeekStart, 30).toISOString();
+
+      const { data, error } = await sb
+        .from('bookings')
+        .select('*')
+        .gte('end_time', rangeStart)
+        .lte('start_time', rangeEnd)
+        .order('start_time', { ascending: true });
+
+      if (error) {
+        showMsg(formMsg, 'Błąd pobierania danych: ' + error.message, 'error');
+        return;
+      }
+
+      bookings = (data || []).map(row => ({
+        ...row,
+        _start: new Date(row.start_time),
+        _end: new Date(row.end_time)
+      }));
+
+      renderCalendar();
+      renderUpcomingAndChips();
+    }
+
+    // Zapis nowej rezerwacji
+    bookingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg(formMsg);
+      if (!sb) return showMsg(formMsg, 'Najpierw podepnij klucze Supabase.', 'error');
+
+      const who = whoInput.value.trim();
+      const s = parseLocal(startDate.value, startTime.value);
+      const en = parseLocal(endDate.value, endTime.value);
+      const pin = pinInput.value.trim() || null;
+      const notes = notesInput.value.trim() || null;
+
+      if (!who) return showMsg(formMsg, 'Wpisz nazwę zespołu lub imię.', 'error');
+      if (isNaN(s) || isNaN(en)) return showMsg(formMsg, 'Nieprawidłowa data lub godzina.', 'error');
+      if (en <= s) return showMsg(formMsg, 'Godzina zakończenia musi być późniejsza niż rozpoczęcia.', 'error');
+      if ((en - s) > 24 * 3600000) return showMsg(formMsg, 'Maksymalna długość jednej rezerwacji to 24 godziny.', 'error');
+
+      // Wstępne sprawdzenie kolizji po stronie przeglądarki
+      const conflict = bookings.find(b => s < b._end && en > b._start);
+      if (conflict) {
+        return showMsg(
+          formMsg,
+          `Termin zajęty przez: ${conflict.who} (${formatRange(conflict._start, conflict._end)})`,
+          'error'
+        );
+      }
+
+      submitBtn.disabled = true;
+      const { error } = await sb.from('bookings').insert([{
+        who,
+        start_time: s.toISOString(),
+        end_time: en.toISOString(),
+        color: selectedColor,
+        pin,
+        notes
+      }]);
+      submitBtn.disabled = false;
+
+      if (error) {
+        if (error.code === '23P01') {
+          showMsg(formMsg, 'Ktoś właśnie zajął ten termin! Odświeżono grafik.', 'error');
+          loadBookings();
+        } else {
+          showMsg(formMsg, 'Błąd zapisu: ' + error.message, 'error');
+        }
+        return;
+      }
+
+      showMsg(formMsg, 'Termin zapisany!', 'ok');
+      notesInput.value = '';
+      pinInput.value = '';
+      await loadBookings();
+    });
+
+    // Modal szczegółów i odwoływania
+    function openDetailModal(b) {
+      activeBooking = b;
+      clearMsg(modalMsg);
+      modalTitle.textContent = b.who;
+
+      const durHrs = ((b._end - b._start) / 3600000).toFixed(1).replace('.0', '');
+      modalInfo.innerHTML = `
+        <div><strong>Termin:</strong> ${formatRange(b._start, b._end)} (${durHrs} h)</div>
+        ${b.notes ? `<div style="margin-top:6px;"><strong>Notatka:</strong> ${escapeHtml(b.notes)}</div>` : ''}
+      `;
+
+      modalPinInput.value = '';
+      modalPinWrap.style.display = b.pin ? 'block' : 'none';
+      detailModal.classList.add('open');
+    }
+
+    function closeModal() {
+      detailModal.classList.remove('open');
+      activeBooking = null;
+    }
+
+    document.getElementById('closeModalBtn').onclick = closeModal;
+    detailModal.addEventListener('click', (e) => {
+      if (e.target === detailModal) closeModal();
+    });
+
+    document.getElementById('deleteBookingBtn').onclick = async () => {
+      if (!activeBooking || !sb) return;
+      clearMsg(modalMsg);
+
+      if (activeBooking.pin && modalPinInput.value.trim() !== activeBooking.pin) {
+        return showMsg(modalMsg, 'Nieprawidłowy PIN.', 'error');
+      }
+
+      const { error } = await sb.from('bookings').delete().eq('id', activeBooking.id);
+      if (error) {
+        return showMsg(modalMsg, 'Błąd usuwania: ' + error.message, 'error');
+      }
+
+      closeModal();
+      await loadBookings();
+    };
+
+    // Nawigacja tygodniami
+    document.getElementById('prevWeekBtn').onclick = () => {
+      currentWeekStart = addDays(currentWeekStart, -7);
+      loadBookings();
+    };
+    document.getElementById('nextWeekBtn').onclick = () => {
+      currentWeekStart = addDays(currentWeekStart, 7);
+      loadBookings();
+    };
+    document.getElementById('todayBtn').onclick = () => {
+      currentWeekStart = getMonday(new Date());
+      loadBookings();
+    };
+
+    // Start aplikacji
+    initForm();
+    renderCalendar();
+    timelineScroll.scrollTop = 9 * 48; // Domyślny widok od 09:00
+
+    if (sb) {
+      loadBookings();
+      sb.channel('bookings-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+          loadBookings();
+        })
+        .subscribe();
+    }
+
+    // Rejestracja Service Workera (PWA)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

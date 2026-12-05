@@ -1190,10 +1190,17 @@
       margin-top: 14px;
     }
 
-    /* Precyzyjne dopasowanie wysokości kalendarza na telefonie — zero pustego pasa pod 23:00 i brak uciekania nagłówka dni */
+    /* Precyzyjne dopasowanie wysokości kalendarza na telefonie — dokładna wysokość okna (bez ucinania pod paskiem nawigacji Androida) */
     @media (max-width: 1024px) {
+      html:has(body.mobile-cal-lock) {
+        height: 100%;
+        overflow: hidden;
+      }
+
       body.mobile-cal-lock {
-        height: 100dvh;
+        position: fixed;
+        inset: 0;
+        height: var(--app-h, 100%);
         min-height: 0;
         overflow: hidden;
         display: flex;
@@ -1210,7 +1217,7 @@
         width: 100%;
         display: flex;
         flex-direction: column;
-        padding: 8px 10px 10px;
+        padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
         gap: 0;
       }
 
@@ -1503,8 +1510,18 @@
     const confirmPinText = document.getElementById('confirmPinText');
     const confirmPinCode = document.getElementById('confirmPinCode');
 
+    function syncAppHeight() {
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-h', `${Math.round(vh)}px`);
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncAppHeight);
+    }
+
     // Przełączanie widoków (PC i telefon)
     function syncTouchBarVisibility() {
+      syncAppHeight();
       const isMobile = window.innerWidth <= 1024;
       const isMobileCal = isMobile && currentView === 'calendar';
       document.body.classList.toggle('mobile-cal-lock', isMobileCal);

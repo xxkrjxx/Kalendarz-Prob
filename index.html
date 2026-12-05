@@ -576,15 +576,9 @@
       }
 
       .timeline-scroll {
-        height: calc(100dvh - 195px);
-        min-height: 360px;
         overflow: auto;
         -webkit-overflow-scrolling: touch;
         touch-action: pan-x pan-y;
-      }
-
-      body.has-touch-bar .timeline-scroll {
-        padding-bottom: 76px;
       }
 
       .touch-selection-bar.visible {
@@ -1195,6 +1189,49 @@
       gap: 8px;
       margin-top: 14px;
     }
+
+    /* Precyzyjne dopasowanie wysokości kalendarza na telefonie — zero pustego pasa pod 23:00 i brak uciekania nagłówka dni */
+    @media (max-width: 1024px) {
+      body.mobile-cal-lock {
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      body.mobile-cal-lock .top-chrome {
+        flex-shrink: 0;
+      }
+
+      body.mobile-cal-lock .layout {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 8px 10px 10px;
+        gap: 0;
+      }
+
+      body.mobile-cal-lock.has-touch-bar .layout {
+        padding-bottom: calc(var(--touch-bar-h, 66px) + 8px);
+      }
+
+      body.mobile-cal-lock .calendar-wrapper {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+      }
+
+      body.mobile-cal-lock .timeline-scroll {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        padding-bottom: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1468,9 +1505,20 @@
 
     // Przełączanie widoków (PC i telefon)
     function syncTouchBarVisibility() {
+      const isMobile = window.innerWidth <= 1024;
+      const isMobileCal = isMobile && currentView === 'calendar';
+      document.body.classList.toggle('mobile-cal-lock', isMobileCal);
+
       const shouldShow = touchBarHasSelection && currentView === 'calendar';
       touchSelectionBar.classList.toggle('visible', shouldShow);
       document.body.classList.toggle('has-touch-bar', shouldShow);
+
+      if (shouldShow && isMobile) {
+        const h = touchSelectionBar.offsetHeight || 66;
+        document.documentElement.style.setProperty('--touch-bar-h', `${h}px`);
+      } else {
+        document.documentElement.style.setProperty('--touch-bar-h', '0px');
+      }
     }
 
     function setAppView(view) {
@@ -2556,6 +2604,7 @@
     };
 
     // Start aplikacji
+    setAppView('calendar');
     initForm();
     renderCalendar();
     timelineScroll.scrollTop = 9 * 48;

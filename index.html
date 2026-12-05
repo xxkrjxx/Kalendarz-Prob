@@ -21,6 +21,7 @@
       --muted: #9ca3af;
       --accent: #e11d48;
       --accent-hover: #be123c;
+      --ok: #22c55e;
       --hour-height: 48px;
     }
 
@@ -92,7 +93,7 @@
     }
 
     button:hover { border-color: #4b4b60; background: #272733; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
       background: var(--accent);
@@ -103,7 +104,7 @@
       font-size: 0.95rem;
     }
 
-    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 
     .btn-danger {
       background: #7f1d1d;
@@ -115,7 +116,7 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr 360px;
+      grid-template-columns: 1fr 370px;
       gap: 20px;
       padding: 20px;
       max-width: 1600px;
@@ -166,6 +167,11 @@
       color: #fda4af;
     }
 
+    .day-head.past-day {
+      opacity: 0.42;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
     .day-head .day-name {
       display: block;
       text-transform: uppercase;
@@ -178,7 +184,7 @@
     .day-head .day-num { font-size: 1.05rem; font-weight: 700; }
 
     .timeline-scroll {
-      height: 68vh;
+      height: 70vh;
       min-height: 460px;
       overflow-y: auto;
       position: relative;
@@ -225,6 +231,19 @@
       background-color: rgba(225, 29, 72, 0.03);
     }
 
+    .day-col.past-col {
+      background-color: rgba(0, 0, 0, 0.42);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.018),
+        rgba(255, 255, 255, 0.018) 8px,
+        transparent 8px,
+        transparent 16px
+      );
+      background-size: auto;
+      cursor: not-allowed;
+    }
+
     .now-line {
       position: absolute;
       left: 0;
@@ -259,6 +278,11 @@
       border-left: 3px solid rgba(255, 255, 255, 0.7);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
       transition: transform 0.1s ease, filter 0.1s ease;
+    }
+
+    .booking-block.past-booking {
+      opacity: 0.5;
+      filter: saturate(0.55);
     }
 
     .booking-block:hover {
@@ -352,6 +376,187 @@
 
     .chip:hover { color: var(--text); border-color: var(--accent); }
 
+    /* Podgląd zablokowanych godzin w panelu bocznym */
+    .avail-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+
+    .avail-box.has-conflict {
+      border-color: rgba(220, 38, 38, 0.7);
+      background: rgba(220, 38, 38, 0.06);
+    }
+
+    .avail-box.is-free {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .avail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .avail-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.2px;
+    }
+
+    .avail-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .avail-badge.free {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .avail-badge.conflict {
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.5);
+    }
+
+    .avail-badge.invalid {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .day-bar-block {
+      margin-bottom: 8px;
+    }
+
+    .day-bar-block:last-of-type {
+      margin-bottom: 6px;
+    }
+
+    .day-bar-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .day-bar {
+      position: relative;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .bar-booked {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(225, 29, 72, 0.85),
+        rgba(225, 29, 72, 0.85) 5px,
+        rgba(159, 18, 57, 0.9) 5px,
+        rgba(159, 18, 57, 0.9) 10px
+      );
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+      border-right: 1px solid rgba(255, 255, 255, 0.45);
+      z-index: 2;
+    }
+
+    .bar-selection {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .bar-selection.free {
+      background: rgba(34, 197, 94, 0.35);
+      border: 1.5px solid #22c55e;
+    }
+
+    .bar-selection.conflict {
+      background: rgba(239, 68, 68, 0.42);
+      border: 1.5px solid #f87171;
+    }
+
+    .bar-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: #6b7280;
+      margin-top: 2px;
+      padding: 0 1px;
+    }
+
+    .blocked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .blocked-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.77rem;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+    }
+
+    .blocked-item.colliding {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(220, 38, 38, 0.55);
+      color: #fecaca;
+    }
+
+    .blocked-time {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .blocked-who {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .blocked-item.colliding .blocked-who {
+      color: #fca5a5;
+    }
+
+    .blocked-empty {
+      font-size: 0.77rem;
+      color: #86efac;
+      margin-top: 6px;
+    }
+
+    .blocked-past-warn {
+      font-size: 0.78rem;
+      color: #fca5a5;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
     .colors {
       display: flex;
       gap: 8px;
@@ -444,6 +649,16 @@
       margin-top: 10px;
     }
 
+    .past-lock-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: none;
+    }
+
     .pin-badge {
       display: inline-block;
       margin-top: 8px;
@@ -521,6 +736,16 @@
             </div>
           </div>
 
+          <!-- Podgląd zablokowanych godzin na żywo -->
+          <div id="availBox" class="avail-box">
+            <div class="avail-header">
+              <span id="availTitle" class="avail-title">Zablokowane godziny</span>
+              <span id="availBadge" class="avail-badge free">Wolne</span>
+            </div>
+            <div id="availBars"></div>
+            <div id="availList"></div>
+          </div>
+
           <div class="field">
             <label for="notesInput">Notatka (opcjonalnie)</label>
             <input id="notesInput" type="text" placeholder="np. próba przed koncertem" maxlength="100" />
@@ -561,6 +786,9 @@
       <div id="modalInfo" class="modal-info"></div>
 
       <div id="cancelBox" class="cancel-box">
+        <div id="pastLockNote" class="past-lock-note">
+          🔒 Ten termin należy do poprzedniego dnia — tylko do podglądu (brak możliwości odwołania).
+        </div>
         <div id="modalPinWrap" class="field">
           <label for="modalPinInput">Wpisz PIN, aby odwołać tę próbę</label>
           <input id="modalPinInput" type="password" inputmode="numeric" placeholder="Podaj PIN rezerwacji" autocomplete="off" />
@@ -605,6 +833,8 @@
 
     let currentWeekStart = getMonday(new Date());
     let bookings = [];
+    let formDayBookings = [];
+    let lastFetchedFormRange = '';
     let selectedColor = COLORS[0];
     let activeBooking = null;
 
@@ -627,11 +857,19 @@
     const submitBtn = document.getElementById('submitBtn');
     const recentChips = document.getElementById('recentChips');
 
+    const availBox = document.getElementById('availBox');
+    const availTitle = document.getElementById('availTitle');
+    const availBadge = document.getElementById('availBadge');
+    const availBars = document.getElementById('availBars');
+    const availList = document.getElementById('availList');
+
     const detailModal = document.getElementById('detailModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalInfo = document.getElementById('modalInfo');
     const modalPinWrap = document.getElementById('modalPinWrap');
     const modalPinInput = document.getElementById('modalPinInput');
+    const pastLockNote = document.getElementById('pastLockNote');
+    const deleteBookingBtn = document.getElementById('deleteBookingBtn');
     const modalMsg = document.getElementById('modalMsg');
 
     const confirmPinModal = document.getElementById('confirmPinModal');
@@ -642,6 +880,22 @@
     function pad(n) { return String(n).padStart(2, '0'); }
     function toDateInput(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
     function toTimeInput(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+    function getTodayStart() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function isPastDateStr(dateStr) {
+      return Boolean(dateStr) && dateStr < toDateInput(new Date());
+    }
+
+    function syncMinDates() {
+      const todayStr = toDateInput(new Date());
+      startDate.min = todayStr;
+      endDate.min = todayStr;
+    }
 
     function generatePin() {
       return String(Math.floor(1000 + Math.random() * 9000));
@@ -666,8 +920,17 @@
       return new Date(`${dateStr}T${timeStr}:00`);
     }
 
+    function parseDayStart(dateStr) {
+      return new Date(`${dateStr}T00:00:00`);
+    }
+
     function formatShortDate(d) {
       return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
+    }
+
+    function getPolishDayName(d) {
+      const idx = d.getDay() === 0 ? 6 : d.getDay() - 1;
+      return DAY_NAMES[idx];
     }
 
     function formatRange(start, end) {
@@ -696,6 +959,7 @@
 
     // Inicjalizacja formularza
     function initForm() {
+      syncMinDates();
       const picker = document.getElementById('colorPicker');
       picker.innerHTML = '';
       COLORS.forEach(c => {
@@ -722,10 +986,12 @@
     });
 
     function setFormRange(start, end) {
+      syncMinDates();
       startDate.value = toDateInput(start);
       startTime.value = toTimeInput(start);
       endDate.value = toDateInput(end);
       endTime.value = toTimeInput(end);
+      refreshFormAvailability(true);
     }
 
     // Szybkie przyciski czasu trwania (+2h, +3h itd.)
@@ -737,6 +1003,7 @@
         const e = new Date(s.getTime() + mins * 60000);
         endDate.value = toDateInput(e);
         endTime.value = toTimeInput(e);
+        refreshFormAvailability(false);
       });
     });
 
@@ -755,28 +1022,225 @@
     }
 
     startDate.addEventListener('change', () => {
+      syncMinDates();
       if (!endDate.value || endDate.value < startDate.value) {
         endDate.value = startDate.value;
       }
       autoAdjustEnd();
+      refreshFormAvailability(true);
     });
-    startTime.addEventListener('change', autoAdjustEnd);
-    endTime.addEventListener('change', autoAdjustEnd);
+
+    endDate.addEventListener('change', () => {
+      syncMinDates();
+      refreshFormAvailability(true);
+    });
+
+    startTime.addEventListener('change', () => {
+      autoAdjustEnd();
+      refreshFormAvailability(false);
+    });
+
+    endTime.addEventListener('change', () => {
+      autoAdjustEnd();
+      refreshFormAvailability(false);
+    });
+
+    // Pobieranie i renderowanie podglądu zablokowanych godzin w panelu bocznym
+    async function refreshFormAvailability(forceFetch = false) {
+      if (!startDate.value) return;
+      const d1Str = startDate.value;
+      const d2Str = (endDate.value && endDate.value >= d1Str) ? endDate.value : d1Str;
+      const key = `${d1Str}_${d2Str}`;
+
+      renderAvailabilityBox(bookings);
+
+      if (forceFetch || key !== lastFetchedFormRange) {
+        lastFetchedFormRange = key;
+        const rangeStart = parseDayStart(d1Str).toISOString();
+        const rangeEnd = addDays(parseDayStart(d2Str), 1).toISOString();
+
+        const { data, error } = await sb
+          .from('bookings')
+          .select('*')
+          .gte('end_time', rangeStart)
+          .lte('start_time', rangeEnd)
+          .order('start_time', { ascending: true });
+
+        if (!error && data) {
+          formDayBookings = data.map(row => ({
+            ...row,
+            _start: new Date(row.start_time),
+            _end: new Date(row.end_time)
+          }));
+          renderAvailabilityBox(formDayBookings);
+        }
+      } else if (formDayBookings.length) {
+        renderAvailabilityBox(formDayBookings);
+      }
+    }
+
+    function renderAvailabilityBox(sourceList) {
+      if (!startDate.value) return;
+      syncMinDates();
+
+      const d1 = parseDayStart(startDate.value);
+      const d2 = (endDate.value && endDate.value >= startDate.value) ? parseDayStart(endDate.value) : d1;
+      const multiDay = toDateInput(d1) !== toDateInput(d2);
+      const selectedInPast = isPastDateStr(startDate.value) || isPastDateStr(endDate.value);
+
+      const s = (startDate.value && startTime.value) ? parseLocal(startDate.value, startTime.value) : null;
+      const en = (endDate.value && endTime.value) ? parseLocal(endDate.value, endTime.value) : null;
+      const validSelection = s && en && !isNaN(s) && !isNaN(en) && en > s && (en - s) <= 24 * 3600000;
+
+      const daysToShow = multiDay ? [d1, addDays(d1, 1)] : [d1];
+
+      const windowStart = daysToShow[0];
+      const windowEnd = addDays(daysToShow[daysToShow.length - 1], 1);
+      const relevant = sourceList
+        .filter(b => b._start < windowEnd && b._end > windowStart)
+        .sort((a, b) => a._start - b._start);
+
+      const conflicts = validSelection
+        ? relevant.filter(b => s < b._end && en > b._start)
+        : [];
+
+      availTitle.textContent = multiDay
+        ? `Zajęte godziny · ${formatShortDate(d1)} – ${formatShortDate(daysToShow[1])}`
+        : `Zajęte godziny · ${getPolishDayName(d1)} ${formatShortDate(d1)}`;
+
+      availBox.classList.remove('has-conflict', 'is-free');
+      if (selectedInPast) {
+        availBox.classList.add('has-conflict');
+        availBadge.className = 'avail-badge conflict';
+        availBadge.textContent = 'Dzień zablokowany';
+        submitBtn.disabled = true;
+      } else if (!validSelection) {
+        availBadge.className = 'avail-badge invalid';
+        availBadge.textContent = 'Sprawdź godziny';
+        submitBtn.disabled = false;
+      } else if (conflicts.length > 0) {
+        availBox.classList.add('has-conflict');
+        availBadge.className = 'avail-badge conflict';
+        availBadge.textContent = `Kolizja (${conflicts.length})`;
+        submitBtn.disabled = true;
+      } else {
+        availBox.classList.add('is-free');
+        availBadge.className = 'avail-badge free';
+        availBadge.textContent = 'Termin wolny';
+        submitBtn.disabled = false;
+      }
+
+      // Render pasków 24h
+      availBars.innerHTML = '';
+      daysToShow.forEach(dayStart => {
+        const dayEnd = addDays(dayStart, 1);
+        const dayBookings = relevant.filter(b => b._start < dayEnd && b._end > dayStart);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'day-bar-block';
+
+        if (multiDay) {
+          wrap.innerHTML = `<div class="day-bar-label"><span>${getPolishDayName(dayStart)} ${formatShortDate(dayStart)}</span><span>${dayBookings.length ? `${dayBookings.length} zaj.` : 'wolny'}</span></div>`;
+        }
+
+        const bar = document.createElement('div');
+        bar.className = 'day-bar';
+
+        dayBookings.forEach(b => {
+          const vs = b._start > dayStart ? b._start : dayStart;
+          const ve = b._end < dayEnd ? b._end : dayEnd;
+          const leftPct = ((vs - dayStart) / 86400000) * 100;
+          const widthPct = Math.max(1.2, ((ve - vs) / 86400000) * 100);
+
+          const seg = document.createElement('div');
+          seg.className = 'bar-booked';
+          seg.style.left = `${leftPct}%`;
+          seg.style.width = `${widthPct}%`;
+          seg.title = `${b.who}: ${formatRange(b._start, b._end)}`;
+          bar.appendChild(seg);
+        });
+
+        if (validSelection && !selectedInPast && s < dayEnd && en > dayStart) {
+          const vs = s > dayStart ? s : dayStart;
+          const ve = en < dayEnd ? en : dayEnd;
+          const leftPct = ((vs - dayStart) / 86400000) * 100;
+          const widthPct = Math.max(1.2, ((ve - vs) / 86400000) * 100);
+
+          const sel = document.createElement('div');
+          sel.className = 'bar-selection ' + (conflicts.length ? 'conflict' : 'free');
+          sel.style.left = `${leftPct}%`;
+          sel.style.width = `${widthPct}%`;
+          bar.appendChild(sel);
+        }
+
+        wrap.appendChild(bar);
+
+        const ticks = document.createElement('div');
+        ticks.className = 'bar-ticks';
+        ticks.innerHTML = '<span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>';
+        wrap.appendChild(ticks);
+
+        availBars.appendChild(wrap);
+      });
+
+      // Lista zablokowanych przedziałów tekstowo
+      availList.innerHTML = '';
+      if (selectedInPast) {
+        const warn = document.createElement('div');
+        warn.className = 'blocked-past-warn';
+        warn.textContent = '🔒 Dni poprzednie są zablokowane — wybierz dzisiejszą lub przyszłą datę.';
+        availList.appendChild(warn);
+      }
+
+      if (!relevant.length) {
+        if (!selectedInPast) {
+          availList.innerHTML = '<div class="blocked-empty">✓ Brak rezerwacji — cały dzień jest wolny.</div>';
+        }
+      } else {
+        const listEl = document.createElement('div');
+        listEl.className = 'blocked-list';
+
+        relevant.forEach(b => {
+          const isColliding = !selectedInPast && conflicts.some(c => c.id === b.id);
+          const item = document.createElement('div');
+          item.className = 'blocked-item' + (isColliding ? ' colliding' : '');
+          item.style.borderLeftColor = b.color || '#e11d48';
+
+          const timeLabel = multiDay
+            ? formatRange(b._start, b._end)
+            : (toDateInput(b._start) === toDateInput(b._end)
+                ? `${toTimeInput(b._start)} – ${toTimeInput(b._end)}`
+                : formatRange(b._start, b._end));
+
+          item.innerHTML = `
+            <span class="blocked-time">${isColliding ? '⚠' : '🔒'} ${timeLabel}</span>
+            <span class="blocked-who">${escapeHtml(b.who)}</span>
+          `;
+          listEl.appendChild(item);
+        });
+
+        availList.appendChild(listEl);
+      }
+    }
 
     // Renderowanie kalendarza
     function renderCalendar() {
       const weekEnd = addDays(currentWeekStart, 6);
       weekLabel.textContent = `${formatShortDate(currentWeekStart)} – ${formatShortDate(weekEnd)}.${weekEnd.getFullYear()}`;
 
-      const todayStr = toDateInput(new Date());
+      const now = new Date();
+      const todayStart = getTodayStart();
+      const todayStr = toDateInput(now);
 
       // Nagłówek dni
       let headHtml = '<div class="day-head" style="border-left:none;"></div>';
       for (let i = 0; i < 7; i++) {
         const d = addDays(currentWeekStart, i);
         const isToday = toDateInput(d) === todayStr;
+        const isPast = d < todayStart;
+        const cls = isToday ? 'today' : (isPast ? 'past-day' : '');
         headHtml += `
-          <div class="day-head ${isToday ? 'today' : ''}">
+          <div class="day-head ${cls}" title="${isPast ? 'Dzień minął (zablokowany)' : ''}">
             <span class="day-name">${DAY_NAMES[i]}</span>
             <span class="day-num">${d.getDate()}.${pad(d.getMonth() + 1)}</span>
           </div>`;
@@ -796,18 +1260,19 @@
       }
       timelineGrid.appendChild(hoursCol);
 
-      const now = new Date();
-
       for (let i = 0; i < 7; i++) {
         const dayStart = addDays(currentWeekStart, i);
         const dayEnd = addDays(currentWeekStart, i + 1);
         const isToday = toDateInput(dayStart) === todayStr;
+        const isPast = dayStart < todayStart;
 
         const col = document.createElement('div');
-        col.className = 'day-col' + (isToday ? ' today-col' : '');
+        col.className = 'day-col' + (isToday ? ' today-col' : '') + (isPast ? ' past-col' : '');
+        if (isPast) col.title = 'Dzień minął — dodawanie rezerwacji jest zablokowane';
 
-        // Kliknięcie w puste miejsce ustawia datę i godzinę w formularzu
+        // Kliknięcie w puste miejsce ustawia datę i godzinę w formularzu (tylko dla dziś i przyszłości)
         col.addEventListener('click', (ev) => {
+          if (isPast) return;
           if (ev.target.closest('.booking-block')) return;
           const rect = col.getBoundingClientRect();
           const ratio = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
@@ -834,9 +1299,10 @@
           const visEnd = b._end < dayEnd ? b._end : dayEnd;
           const topPct = ((visStart - dayStart) / (dayEnd - dayStart)) * 100;
           const heightPct = Math.max(1.8, ((visEnd - visStart) / (dayEnd - dayStart)) * 100);
+          const isPastBooking = b._end <= todayStart;
 
           const block = document.createElement('div');
-          block.className = 'booking-block';
+          block.className = 'booking-block' + (isPastBooking ? ' past-booking' : '');
           block.style.top = `${topPct}%`;
           block.style.height = `${heightPct}%`;
           block.style.background = b.color || '#e11d48';
@@ -925,9 +1391,10 @@
 
       renderCalendar();
       renderUpcomingAndChips();
+      refreshFormAvailability(true);
     }
 
-    // Zapis nowej rezerwacji z obowiązkowym PIN-em
+    // Zapis nowej rezerwacji z obowiązkowym PIN-em i blokadą dni poprzednich
     bookingForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearMsg(formMsg);
@@ -939,13 +1406,16 @@
       const notes = notesInput.value.trim() || null;
 
       if (!who) return showMsg(formMsg, 'Wpisz nazwę zespołu lub imię.', 'error');
+      if (isPastDateStr(startDate.value) || isPastDateStr(endDate.value) || s < getTodayStart()) {
+        return showMsg(formMsg, 'Dni poprzednie są zablokowane. Wybierz dzisiejszą lub przyszłą datę.', 'error');
+      }
       if (pin.length < 4) return showMsg(formMsg, 'PIN musi mieć co najmniej 4 znaki (np. 4 cyfry).', 'error');
       if (isNaN(s) || isNaN(en)) return showMsg(formMsg, 'Nieprawidłowa data lub godzina.', 'error');
       if (en <= s) return showMsg(formMsg, 'Godzina zakończenia musi być późniejsza niż rozpoczęcia.', 'error');
       if ((en - s) > 24 * 3600000) return showMsg(formMsg, 'Maksymalna długość jednej rezerwacji to 24 godziny.', 'error');
 
-      // Wstępne sprawdzenie kolizji po stronie przeglądarki
-      const conflict = bookings.find(b => s < b._end && en > b._start);
+      const allKnown = formDayBookings.length ? formDayBookings : bookings;
+      const conflict = allKnown.find(b => s < b._end && en > b._start);
       if (conflict) {
         return showMsg(
           formMsg,
@@ -975,7 +1445,6 @@
         return;
       }
 
-      // Pokaż modal z potwierdzeniem i przypomnieniem PIN-u
       confirmPinText.innerHTML = `<strong>${escapeHtml(who)}</strong><br/>${formatRange(s, en)}`;
       confirmPinCode.textContent = pin;
       confirmPinModal.classList.add('open');
@@ -997,11 +1466,21 @@
         ${b.notes ? `<div style="margin-top:6px;"><strong>Notatka:</strong> ${escapeHtml(b.notes)}</div>` : ''}
       `;
 
+      const isPastBooking = b._end <= getTodayStart();
       modalPinInput.value = '';
-      // Jeśli rezerwacja ma PIN (każda nowa ma obowiązkowo), wymagaj jego wpisania
-      modalPinWrap.style.display = b.pin ? 'block' : 'none';
+
+      if (isPastBooking) {
+        pastLockNote.style.display = 'block';
+        modalPinWrap.style.display = 'none';
+        deleteBookingBtn.style.display = 'none';
+      } else {
+        pastLockNote.style.display = 'none';
+        deleteBookingBtn.style.display = 'inline-block';
+        modalPinWrap.style.display = b.pin ? 'block' : 'none';
+      }
+
       detailModal.classList.add('open');
-      if (b.pin) setTimeout(() => modalPinInput.focus(), 50);
+      if (!isPastBooking && b.pin) setTimeout(() => modalPinInput.focus(), 50);
     }
 
     function closeModal() {
@@ -1021,9 +1500,13 @@
       if (e.target === confirmPinModal) confirmPinModal.classList.remove('open');
     });
 
-    document.getElementById('deleteBookingBtn').onclick = async () => {
+    deleteBookingBtn.onclick = async () => {
       if (!activeBooking) return;
       clearMsg(modalMsg);
+
+      if (activeBooking._end <= getTodayStart()) {
+        return showMsg(modalMsg, 'Nie można odwołać próby z poprzedniego dnia.', 'error');
+      }
 
       if (activeBooking.pin) {
         const entered = modalPinInput.value.trim();

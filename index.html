@@ -124,10 +124,86 @@
       margin: 0 auto;
     }
 
+    /* Przełącznik zakładek widoczny tylko na telefonach / tabletach */
+    .mobile-tabs {
+      display: none;
+    }
+
     @media (max-width: 1024px) {
+      header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 1rem;
+      }
+
+      .week-nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .week-label {
+        min-width: 0;
+        flex: 1;
+        font-size: 0.88rem;
+      }
+
+      .mobile-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        position: sticky;
+        top: 98px;
+        z-index: 25;
+        background: rgba(13, 13, 16, 0.96);
+        backdrop-filter: blur(10px);
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .mobile-tab-btn {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.92rem;
+        text-align: center;
+      }
+
+      .mobile-tab-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
       .layout {
         grid-template-columns: 1fr;
-        padding: 12px;
+        padding: 10px 12px 24px;
+        gap: 14px;
+      }
+
+      .layout[data-mobile-view="calendar"] .sidebar {
+        display: none;
+      }
+
+      .layout[data-mobile-view="form"] .calendar-wrapper {
+        display: none;
+      }
+
+      .timeline-scroll {
+        height: calc(100dvh - 210px);
+        min-height: 360px;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .calendar-wrapper {
+        -webkit-overflow-scrolling: touch;
       }
     }
 
@@ -762,7 +838,12 @@
     </div>
   </header>
 
-  <main class="layout">
+  <nav class="mobile-tabs" aria-label="Widok mobilny">
+    <button id="tabCalendarBtn" type="button" class="mobile-tab-btn active">Kalendarz</button>
+    <button id="tabFormBtn" type="button" class="mobile-tab-btn">Zarezerwuj / Próby</button>
+  </nav>
+
+  <main id="mainLayout" class="layout" data-mobile-view="calendar">
     <section class="card calendar-wrapper">
       <div class="calendar-inner">
         <div id="daysHeader" class="days-header"></div>
@@ -926,6 +1007,31 @@
     const formMsg = document.getElementById('formMsg');
     const submitBtn = document.getElementById('submitBtn');
     const recentChips = document.getElementById('recentChips');
+    const mainLayout = document.getElementById('mainLayout');
+    const tabCalendarBtn = document.getElementById('tabCalendarBtn');
+    const tabFormBtn = document.getElementById('tabFormBtn');
+    const siteHeader = document.querySelector('header');
+    const mobileTabsBar = document.querySelector('.mobile-tabs');
+
+    function syncMobileTabsOffset() {
+      if (siteHeader && mobileTabsBar) {
+        mobileTabsBar.style.top = `${siteHeader.offsetHeight}px`;
+      }
+    }
+
+    function setMobileView(view) {
+      if (!mainLayout) return;
+      mainLayout.dataset.mobileView = view;
+      tabCalendarBtn.classList.toggle('active', view === 'calendar');
+      tabFormBtn.classList.toggle('active', view === 'form');
+      if (window.innerWidth <= 1024) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    }
+
+    tabCalendarBtn.addEventListener('click', () => setMobileView('calendar'));
+    tabFormBtn.addEventListener('click', () => setMobileView('form'));
+    window.addEventListener('resize', syncMobileTabsOffset);
 
     const availBox = document.getElementById('availBox');
     const availTitle = document.getElementById('availTitle');
@@ -1498,6 +1604,9 @@
             : clickedStart;
           const clickedEnd = new Date(safeStart.getTime() + 180 * 60000);
           setFormRange(safeStart, clickedEnd);
+          if (window.innerWidth <= 1024) {
+            setMobileView('form');
+          }
         });
 
         // Czerwona linia aktualnej godziny
@@ -1761,6 +1870,7 @@
     };
 
     // Start aplikacji
+    syncMobileTabsOffset();
     initForm();
     renderCalendar();
     timelineScroll.scrollTop = 9 * 48;

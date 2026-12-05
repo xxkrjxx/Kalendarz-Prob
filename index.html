@@ -1535,6 +1535,10 @@
     touchSelResetBtn.addEventListener('click', () => {
       touchSelectAnchor = null;
       updateTouchBar(false, '', '');
+      startTime.value = '';
+      endTime.value = '';
+      clearMsg(formMsg);
+      renderAvailabilityBox(formDayBookings.length ? formDayBookings : bookings);
     });
 
     touchSelGoBtn.addEventListener('click', () => {
@@ -1789,6 +1793,10 @@
         availBadge.className = 'avail-badge conflict';
         availBadge.textContent = 'Dzień zablokowany';
         submitBtn.disabled = true;
+      } else if (!startTime.value || !endTime.value) {
+        availBadge.className = 'avail-badge invalid';
+        availBadge.textContent = 'Wybierz godziny';
+        submitBtn.disabled = false;
       } else if (!validSelection) {
         availBadge.className = 'avail-badge invalid';
         availBadge.textContent = 'Sprawdź godziny';

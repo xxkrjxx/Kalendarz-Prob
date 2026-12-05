@@ -53,6 +53,13 @@
       gap: 12px;
     }
 
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
     .brand {
       display: flex;
       align-items: center;
@@ -70,10 +77,65 @@
       border: 1px solid var(--border);
     }
 
+    /* Zakładki główne (PC) */
+    .desktop-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .desktop-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .desktop-tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: transparent;
+    }
+
+    .desktop-tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .tab-count {
+      background: rgba(255, 255, 255, 0.16);
+      color: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .desktop-tab-btn:not(.active) .tab-count {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
     .week-nav {
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .week-nav.hidden-nav {
+      display: none;
     }
 
     .week-label {
@@ -127,15 +189,309 @@
       margin: 0 auto;
     }
 
+    .layout.hidden-view {
+      display: none;
+    }
+
+    /* Zakładka: Wszystkie zaplanowane próby */
+    .all-bookings-view {
+      display: none;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .all-bookings-view.active-view {
+      display: block;
+    }
+
+    .all-head-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .all-head-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .all-head-top h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .all-count-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      color: #fda4af;
+    }
+
+    .all-search-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .all-search-wrap input {
+      max-width: 320px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .filter-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .filter-chip:hover {
+      color: var(--text);
+      border-color: #4b4b60;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .day-group {
+      margin-bottom: 20px;
+    }
+
+    .day-group-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    .day-group-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    .day-group-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.4);
+    }
+
+    .day-group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rehearsal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .rehearsal-card:hover {
+      border-color: #4b4b60;
+      background: #1a1a22;
+    }
+
+    .rehearsal-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+      flex: 1;
+    }
+
+    .rehearsal-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rehearsal-time-pill {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .rehearsal-who {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .rehearsal-dur {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .rehearsal-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .rehearsal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .rehearsal-actions button {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
     /* Przełącznik zakładek widoczny tylko na telefonach / tabletach */
     .mobile-tabs {
       display: none;
+    }
+
+    /* Stały pasek wyboru terminu na dole ekranu (tylko telefon) */
+    .touch-selection-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(22, 22, 28, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--accent);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.75);
+      font-size: 0.82rem;
+    }
+
+    .touch-selection-bar.conflict {
+      background: rgba(69, 10, 10, 0.98);
+      border-top-color: #ef4444;
+    }
+
+    .touch-sel-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .touch-sel-main {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .touch-sel-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .touch-selection-bar.conflict .touch-sel-sub {
+      color: #fca5a5;
+    }
+
+    .touch-sel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .touch-sel-btn {
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .touch-sel-btn.go {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     @media (max-width: 1024px) {
       header {
         padding: 10px 12px;
         gap: 8px;
+      }
+
+      .desktop-tabs {
+        display: none;
       }
 
       .brand {
@@ -155,28 +511,37 @@
 
       .mobile-tabs {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 6px;
         padding: 8px 12px;
         border-bottom: 1px solid var(--border);
       }
 
       .mobile-tab-btn {
         width: 100%;
-        padding: 10px 12px;
+        padding: 9px 6px;
         border-radius: 10px;
         background: var(--surface-2);
         border: 1px solid var(--border);
         color: var(--muted);
         font-weight: 700;
-        font-size: 0.92rem;
+        font-size: 0.84rem;
         text-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
       }
 
       .mobile-tab-btn.active {
         background: var(--accent);
         border-color: var(--accent);
         color: #fff;
+      }
+
+      .mobile-tab-btn .tab-count {
+        font-size: 0.7rem;
+        padding: 1px 6px;
       }
 
       .layout {
@@ -193,6 +558,23 @@
         display: none;
       }
 
+      .all-bookings-view {
+        padding: 12px 12px 28px;
+      }
+
+      .all-head-card {
+        padding: 14px;
+      }
+
+      .all-search-wrap input {
+        max-width: 100%;
+      }
+
+      .rehearsal-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
       .timeline-scroll {
         height: calc(100dvh - 195px);
         min-height: 360px;
@@ -201,68 +583,13 @@
         touch-action: pan-x pan-y;
       }
 
+      body.has-touch-bar .timeline-scroll {
+        padding-bottom: 76px;
+      }
+
       .touch-selection-bar.visible {
         display: flex;
       }
-    }
-
-    .touch-selection-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--surface-2);
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
-    }
-
-    .touch-selection-bar.conflict {
-      background: rgba(127, 29, 29, 0.45);
-      border-top-color: #dc2626;
-    }
-
-    .touch-sel-text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .touch-sel-main {
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .touch-sel-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .touch-selection-bar.conflict .touch-sel-sub {
-      color: #fca5a5;
-    }
-
-    .touch-sel-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .touch-sel-btn {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 7px;
-    }
-
-    .touch-sel-btn.go {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
     }
 
     .card {
@@ -345,25 +672,21 @@
       scrollbar-color: #3a3a4a var(--surface);
     }
 
-    .timeline-scroll::-webkit-scrollbar,
-    .upcoming-list::-webkit-scrollbar {
+    .timeline-scroll::-webkit-scrollbar {
       width: 8px;
       height: 8px;
     }
 
-    .timeline-scroll::-webkit-scrollbar-track,
-    .upcoming-list::-webkit-scrollbar-track {
+    .timeline-scroll::-webkit-scrollbar-track {
       background: var(--surface);
     }
 
-    .timeline-scroll::-webkit-scrollbar-thumb,
-    .upcoming-list::-webkit-scrollbar-thumb {
+    .timeline-scroll::-webkit-scrollbar-thumb {
       background: #3a3a4a;
       border-radius: 4px;
     }
 
-    .timeline-scroll::-webkit-scrollbar-thumb:hover,
-    .upcoming-list::-webkit-scrollbar-thumb:hover {
+    .timeline-scroll::-webkit-scrollbar-thumb:hover {
       background: #525266;
     }
 
@@ -526,7 +849,7 @@
       opacity: 0.9;
     }
 
-    /* Panel boczny (formularz + lista) */
+    /* Panel boczny (formularz) */
     .sidebar {
       display: flex;
       flex-direction: column;
@@ -548,7 +871,8 @@
     input[type="text"],
     input[type="date"],
     input[type="time"],
-    input[type="password"] {
+    input[type="password"],
+    input[type="search"] {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -809,35 +1133,6 @@
     .msg.error { display: block; background: rgba(220, 38, 38, 0.16); border: 1px solid #dc2626; color: #fca5a5; }
     .msg.ok { display: block; background: rgba(22, 163, 74, 0.16); border: 1px solid #16a34a; color: #86efac; }
 
-    /* Lista najbliższych prób */
-    .upcoming-card { padding: 16px; }
-    .upcoming-card h3 { font-size: 0.95rem; margin-bottom: 10px; color: var(--muted); }
-
-    .upcoming-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 280px;
-      overflow-y: auto;
-    }
-
-    .upcoming-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 9px 11px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .upcoming-item:hover { border-color: #4b4b60; }
-    .upcoming-who { font-weight: 700; font-size: 0.9rem; }
-    .upcoming-when { font-size: 0.78rem; color: var(--muted); }
-
     /* Modal szczegółów / odwołania */
     .modal-backdrop {
       position: fixed;
@@ -846,7 +1141,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       padding: 16px;
     }
 
@@ -905,11 +1200,20 @@
 <body>
   <div class="top-chrome">
     <header>
-      <div class="brand">
-        <img src="./icon.png" alt="Salka Prób" class="brand-icon" />
-        SALKA PRÓB — GRAFIK
+      <div class="header-left">
+        <div class="brand">
+          <img src="./icon.png" alt="Salka Prób" class="brand-icon" />
+          SALKA PRÓB — GRAFIK
+        </div>
+        <nav class="desktop-tabs" aria-label="Nawigacja główna">
+          <button id="deskTabCalendarBtn" type="button" class="desktop-tab-btn active">Kalendarz</button>
+          <button id="deskTabAllBtn" type="button" class="desktop-tab-btn">
+            Wszystkie próby <span id="deskUpcomingCount" class="tab-count">0</span>
+          </button>
+        </nav>
       </div>
-      <div class="week-nav">
+
+      <div id="weekNav" class="week-nav">
         <button id="prevWeekBtn" title="Poprzedni tydzień">◀</button>
         <button id="todayBtn">Dziś</button>
         <div id="weekLabel" class="week-label">...</div>
@@ -919,26 +1223,20 @@
 
     <nav class="mobile-tabs" aria-label="Widok mobilny">
       <button id="tabCalendarBtn" type="button" class="mobile-tab-btn active">Kalendarz</button>
-      <button id="tabFormBtn" type="button" class="mobile-tab-btn">Zarezerwuj / Próby</button>
+      <button id="tabFormBtn" type="button" class="mobile-tab-btn">Zarezerwuj</button>
+      <button id="tabAllBtn" type="button" class="mobile-tab-btn">
+        Próby <span id="mobUpcomingCount" class="tab-count">0</span>
+      </button>
     </nav>
   </div>
 
+  <!-- Widok 1: Kalendarz + Formularz rezerwacji -->
   <main id="mainLayout" class="layout" data-mobile-view="calendar">
     <section class="card calendar-wrapper">
       <div id="timelineScroll" class="timeline-scroll">
         <div class="calendar-inner">
           <div id="daysHeader" class="days-header"></div>
           <div id="timelineGrid" class="timeline-grid"></div>
-        </div>
-      </div>
-      <div id="touchSelectionBar" class="touch-selection-bar">
-        <div class="touch-sel-text">
-          <span id="touchSelMain" class="touch-sel-main"></span>
-          <span id="touchSelSub" class="touch-sel-sub"></span>
-        </div>
-        <div class="touch-sel-actions">
-          <button id="touchSelResetBtn" type="button" class="touch-sel-btn">Reset</button>
-          <button id="touchSelGoBtn" type="button" class="touch-sel-btn go">Zarezerwuj →</button>
         </div>
       </div>
     </section>
@@ -1008,15 +1306,39 @@
           <div id="formMsg" class="msg"></div>
         </form>
       </section>
-
-      <section class="card upcoming-card">
-        <h3>Najbliższe próby (kliknij, aby zobaczyć / odwołać)</h3>
-        <div id="upcomingList" class="upcoming-list">
-          <div style="color: var(--muted); font-size: 0.85rem;">Ładowanie...</div>
-        </div>
-      </section>
     </aside>
   </main>
+
+  <!-- Widok 2: Wszystkie zaplanowane próby (PC i telefon) -->
+  <section id="allBookingsView" class="all-bookings-view">
+    <div class="all-head-card">
+      <div class="all-head-top">
+        <h1>
+          Wszystkie zaplanowane próby
+          <span id="allCountPill" class="all-count-pill">0</span>
+        </h1>
+        <div class="all-search-wrap">
+          <input id="allSearchInput" type="search" placeholder="Szukaj zespołu, osoby lub notatki..." />
+        </div>
+      </div>
+      <div id="allFilterChips" class="filter-chips"></div>
+    </div>
+    <div id="allBookingsList">
+      <div class="empty-state">Ładowanie zaplanowanych prób...</div>
+    </div>
+  </section>
+
+  <!-- Stały pasek wyboru na dole ekranu (tylko telefon w zakładce Kalendarz) -->
+  <div id="touchSelectionBar" class="touch-selection-bar">
+    <div class="touch-sel-text">
+      <span id="touchSelMain" class="touch-sel-main"></span>
+      <span id="touchSelSub" class="touch-sel-sub"></span>
+    </div>
+    <div class="touch-sel-actions">
+      <button id="touchSelResetBtn" type="button" class="touch-sel-btn">Reset</button>
+      <button id="touchSelGoBtn" type="button" class="touch-sel-btn go">Zarezerwuj →</button>
+    </div>
+  </div>
 
   <!-- Modal szczegółów i odwołania z PIN-em -->
   <div id="detailModal" class="modal-backdrop">
@@ -1067,11 +1389,13 @@
 
     const COLORS = ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#9333ea', '#0891b2'];
     const DAY_NAMES = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
+    const FULL_DAY_NAMES = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentWeekStart = getMonday(new Date());
     let bookings = [];
+    let allUpcomingBookings = [];
     let formDayBookings = [];
     let lastFetchedFormRange = '';
     let selectedColor = COLORS[0];
@@ -1079,13 +1403,16 @@
     let dragState = null;
     let lastPointerType = 'mouse';
     let touchSelectAnchor = null;
+    let touchBarHasSelection = false;
+    let currentView = 'calendar'; // 'calendar' | 'form' | 'all'
+    let activeTeamFilter = '';
 
     // Elementy DOM
+    const weekNav = document.getElementById('weekNav');
     const daysHeader = document.getElementById('daysHeader');
     const timelineGrid = document.getElementById('timelineGrid');
     const timelineScroll = document.getElementById('timelineScroll');
     const weekLabel = document.getElementById('weekLabel');
-    const upcomingList = document.getElementById('upcomingList');
     const bookingForm = document.getElementById('bookingForm');
     const whoInput = document.getElementById('whoInput');
     const startDate = document.getElementById('startDate');
@@ -1098,48 +1425,27 @@
     const formMsg = document.getElementById('formMsg');
     const submitBtn = document.getElementById('submitBtn');
     const recentChips = document.getElementById('recentChips');
+
     const mainLayout = document.getElementById('mainLayout');
+    const allBookingsView = document.getElementById('allBookingsView');
+    const allBookingsList = document.getElementById('allBookingsList');
+    const allCountPill = document.getElementById('allCountPill');
+    const allSearchInput = document.getElementById('allSearchInput');
+    const allFilterChips = document.getElementById('allFilterChips');
+    const deskUpcomingCount = document.getElementById('deskUpcomingCount');
+    const mobUpcomingCount = document.getElementById('mobUpcomingCount');
+
+    const deskTabCalendarBtn = document.getElementById('deskTabCalendarBtn');
+    const deskTabAllBtn = document.getElementById('deskTabAllBtn');
     const tabCalendarBtn = document.getElementById('tabCalendarBtn');
     const tabFormBtn = document.getElementById('tabFormBtn');
+    const tabAllBtn = document.getElementById('tabAllBtn');
+
     const touchSelectionBar = document.getElementById('touchSelectionBar');
     const touchSelMain = document.getElementById('touchSelMain');
     const touchSelSub = document.getElementById('touchSelSub');
     const touchSelResetBtn = document.getElementById('touchSelResetBtn');
     const touchSelGoBtn = document.getElementById('touchSelGoBtn');
-
-    function updateTouchBar(visible, mainText, subText, isConflict = false) {
-      if (!touchSelectionBar) return;
-      touchSelectionBar.classList.toggle('visible', visible);
-      touchSelectionBar.classList.toggle('conflict', isConflict);
-      if (visible) {
-        touchSelMain.textContent = mainText;
-        touchSelSub.textContent = subText;
-      }
-    }
-
-    touchSelResetBtn.addEventListener('click', () => {
-      touchSelectAnchor = null;
-      updateTouchBar(false, '', '');
-    });
-
-    touchSelGoBtn.addEventListener('click', () => {
-      touchSelectAnchor = null;
-      setMobileView('form');
-    });
-
-
-    function setMobileView(view) {
-      if (!mainLayout) return;
-      mainLayout.dataset.mobileView = view;
-      tabCalendarBtn.classList.toggle('active', view === 'calendar');
-      tabFormBtn.classList.toggle('active', view === 'form');
-      if (window.innerWidth <= 1024) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-    }
-
-    tabCalendarBtn.addEventListener('click', () => setMobileView('calendar'));
-    tabFormBtn.addEventListener('click', () => setMobileView('form'));
 
     const availBox = document.getElementById('availBox');
     const availTitle = document.getElementById('availTitle');
@@ -1159,6 +1465,82 @@
     const confirmPinModal = document.getElementById('confirmPinModal');
     const confirmPinText = document.getElementById('confirmPinText');
     const confirmPinCode = document.getElementById('confirmPinCode');
+
+    // Przełączanie widoków (PC i telefon)
+    function syncTouchBarVisibility() {
+      const shouldShow = touchBarHasSelection && currentView === 'calendar';
+      touchSelectionBar.classList.toggle('visible', shouldShow);
+      document.body.classList.toggle('has-touch-bar', shouldShow);
+    }
+
+    function setAppView(view) {
+      // Na desktopie 'form' jest widoczny razem z 'calendar'
+      if (window.innerWidth > 1024 && view === 'form') {
+        view = 'calendar';
+      }
+      currentView = view;
+
+      const isAll = view === 'all';
+      mainLayout.classList.toggle('hidden-view', isAll);
+      allBookingsView.classList.toggle('active-view', isAll);
+
+      if (!isAll) {
+        mainLayout.dataset.mobileView = view === 'form' ? 'form' : 'calendar';
+      }
+
+      // Ukryj nawigację tygodni, gdy przeglądamy "Wszystkie próby" lub formularz na telefonie
+      const hideWeekNav = isAll || (window.innerWidth <= 1024 && view === 'form');
+      weekNav.classList.toggle('hidden-nav', hideWeekNav);
+
+      // Aktywne przyciski (PC)
+      deskTabCalendarBtn.classList.toggle('active', !isAll);
+      deskTabAllBtn.classList.toggle('active', isAll);
+
+      // Aktywne przyciski (Telefon)
+      tabCalendarBtn.classList.toggle('active', view === 'calendar');
+      tabFormBtn.classList.toggle('active', view === 'form');
+      tabAllBtn.classList.toggle('active', isAll);
+
+      syncTouchBarVisibility();
+
+      if (window.innerWidth <= 1024) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    }
+
+    deskTabCalendarBtn.addEventListener('click', () => setAppView('calendar'));
+    deskTabAllBtn.addEventListener('click', () => setAppView('all'));
+    tabCalendarBtn.addEventListener('click', () => setAppView('calendar'));
+    tabFormBtn.addEventListener('click', () => setAppView('form'));
+    tabAllBtn.addEventListener('click', () => setAppView('all'));
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1024 && currentView === 'form') {
+        setAppView('calendar');
+      } else {
+        setAppView(currentView);
+      }
+    });
+
+    function updateTouchBar(visible, mainText, subText, isConflict = false) {
+      touchBarHasSelection = visible;
+      touchSelectionBar.classList.toggle('conflict', isConflict);
+      if (visible) {
+        touchSelMain.textContent = mainText;
+        touchSelSub.textContent = subText;
+      }
+      syncTouchBarVisibility();
+    }
+
+    touchSelResetBtn.addEventListener('click', () => {
+      touchSelectAnchor = null;
+      updateTouchBar(false, '', '');
+    });
+
+    touchSelGoBtn.addEventListener('click', () => {
+      touchSelectAnchor = null;
+      setAppView('form');
+    });
 
     // Pomocniki dat
     function pad(n) { return String(n).padStart(2, '0'); }
@@ -1212,9 +1594,18 @@
       return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
     }
 
+    function formatFullDate(d) {
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+    }
+
     function getPolishDayName(d) {
       const idx = d.getDay() === 0 ? 6 : d.getDay() - 1;
       return DAY_NAMES[idx];
+    }
+
+    function getFullPolishDayName(d) {
+      const idx = d.getDay() === 0 ? 6 : d.getDay() - 1;
+      return FULL_DAY_NAMES[idx];
     }
 
     function formatRange(start, end) {
@@ -1589,7 +1980,6 @@
         selEnd = dragState.anchorTime;
       }
 
-      // Limit 24h
       if ((selEnd - selStart) > 24 * 3600000) {
         selEnd = new Date(selStart.getTime() + 24 * 3600000);
       }
@@ -1610,7 +2000,6 @@
       document.body.classList.remove('is-dragging');
 
       if (!moved) {
-        // Szybkie kliknięcie bez przeciągania = domyślna próba 3h
         const clickedEnd = new Date(anchorTime.getTime() + 180 * 60000);
         setFormRange(anchorTime, clickedEnd);
       } else {
@@ -1631,7 +2020,6 @@
       const todayStart = getTodayStart();
       const todayStr = toDateInput(now);
 
-      // Nagłówek dni
       let headHtml = '<div class="day-head day-head-corner"></div>';
       for (let i = 0; i < 7; i++) {
         const d = addDays(currentWeekStart, i);
@@ -1646,7 +2034,6 @@
       }
       daysHeader.innerHTML = headHtml;
 
-      // Siatka godzin
       timelineGrid.innerHTML = '';
 
       const hoursCol = document.createElement('div');
@@ -1675,12 +2062,11 @@
           lastPointerType = ev.pointerType || 'mouse';
           if (isPast) return;
           if (ev.target.closest('.booking-block')) return;
-          if (ev.pointerType === 'touch') return; // na telefonie zostawiamy płynne przewijanie + tap
+          if (ev.pointerType === 'touch') return;
           if (ev.button !== 0) return;
 
           ev.preventDefault();
           const anchorTime = getSnappedDateFromPointer(col, dayStart, ev.clientY);
-          // Jeśli kliknięto idealnie na 24:00, cofnij o 30 min
           const safeAnchor = anchorTime.getTime() >= dayEnd.getTime()
             ? new Date(dayEnd.getTime() - 30 * 60000)
             : anchorTime;
@@ -1701,7 +2087,7 @@
           renderAvailabilityBox(formDayBookings.length ? formDayBookings : bookings);
         });
 
-        // Wybór 2-tapowy na ekranie dotykowym (1. klik = start, 2. klik = koniec; zostajesz w kalendarzu)
+        // Wybór 2-tapowy na ekranie dotykowym (1. klik = start, 2. klik = koniec; stały pasek na dole)
         col.addEventListener('click', (ev) => {
           if (lastPointerType !== 'touch') return;
           if (isPast) return;
@@ -1711,7 +2097,6 @@
           const allKnown = formDayBookings.length ? formDayBookings : bookings;
 
           if (!touchSelectAnchor) {
-            // Pierwsze tapnięcie: ustaw początek i czekaj na godzinę końca
             const safeStart = tapped.getTime() >= dayEnd.getTime()
               ? new Date(dayEnd.getTime() - 30 * 60000)
               : tapped;
@@ -1727,10 +2112,8 @@
               hasConflict
             );
           } else {
-            // Drugie tapnięcie: ustaw zakres od startu do końca (obsługuje też zaznaczenie w górę i przez północ)
             const diffMs = Math.abs(tapped.getTime() - touchSelectAnchor.getTime());
             if (diffMs === 0 || diffMs > 24 * 3600000) {
-              // Jeśli kliknięto tę samą godzinę lub ponad 24h dalej — zacznij nowy wybór
               const safeStart = tapped.getTime() >= dayEnd.getTime()
                 ? new Date(dayEnd.getTime() - 30 * 60000)
                 : tapped;
@@ -1754,8 +2137,8 @@
             const hasConflict = allKnown.some(b => selStart < b._end && selEnd > b._start);
             updateTouchBar(
               true,
-              `Wybrano: ${formatRange(selStart, selEnd)}`,
-              hasConflict ? 'Uwaga: kolizja z inną próbą!' : 'Gotowe — przejdź do „Zarezerwuj / Próby”',
+              formatRange(selStart, selEnd),
+              hasConflict ? 'Uwaga: kolizja z inną próbą!' : 'Gotowe — kliknij „Zarezerwuj →”',
               hasConflict
             );
           }
@@ -1807,47 +2190,162 @@
       renderCalendarSelection();
     }
 
-    // Lista najbliższych prób + szybkie chipy zespołów
-    function renderUpcomingAndChips() {
-      const now = new Date();
-      const upcoming = bookings
-        .filter(b => b._end > now)
-        .sort((a, b) => a._start - b._start)
-        .slice(0, 12);
-
-      if (!upcoming.length) {
-        upcomingList.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem;">Brak zaplanowanych prób.</div>';
-      } else {
-        upcomingList.innerHTML = '';
-        upcoming.forEach(b => {
-          const item = document.createElement('div');
-          item.className = 'upcoming-item';
-          item.style.borderLeftColor = b.color || '#e11d48';
-          item.innerHTML = `
-            <div>
-              <div class="upcoming-who">${escapeHtml(b.who)}</div>
-              <div class="upcoming-when">${formatRange(b._start, b._end)}</div>
-            </div>
-            <span style="font-size:0.75rem; color:var(--muted);">Odwołaj / Info</span>
-          `;
-          item.onclick = () => openDetailModal(b);
-          upcomingList.appendChild(item);
-        });
-      }
-
-      const uniqueNames = [...new Set(bookings.map(b => b.who.trim()))].slice(0, 6);
+    // Szybkie podpowiedzi zespołów w formularzu
+    function renderRecentChips() {
+      const combined = [...allUpcomingBookings, ...bookings];
+      const uniqueNames = [...new Set(combined.map(b => b.who.trim()).filter(Boolean))].slice(0, 8);
       recentChips.innerHTML = '';
       uniqueNames.forEach(name => {
         const chip = document.createElement('span');
         chip.className = 'chip';
         chip.textContent = name;
-        chip.onclick = () => { whoInput.value = name; };
+        chip.onclick = () => {
+          whoInput.value = name;
+          renderCalendarSelection();
+        };
         recentChips.appendChild(chip);
       });
     }
 
-    // Pobieranie danych z Supabase
-    async function loadBookings() {
+    // Renderowanie dedykowanej zakładki "Wszystkie zaplanowane próby"
+    function renderAllBookingsView() {
+      const total = allUpcomingBookings.length;
+      deskUpcomingCount.textContent = String(total);
+      mobUpcomingCount.textContent = String(total);
+      allCountPill.textContent = `${total}`;
+
+      // Chipy filtrów po nazwie zespołu
+      const teamNames = [...new Set(allUpcomingBookings.map(b => b.who.trim()).filter(Boolean))];
+      if (activeTeamFilter && !teamNames.includes(activeTeamFilter)) {
+        activeTeamFilter = '';
+      }
+
+      allFilterChips.innerHTML = '';
+      if (teamNames.length > 0) {
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'filter-chip' + (activeTeamFilter === '' ? ' active' : '');
+        allBtn.textContent = `Wszystkie (${total})`;
+        allBtn.onclick = () => {
+          activeTeamFilter = '';
+          renderAllBookingsView();
+        };
+        allFilterChips.appendChild(allBtn);
+
+        teamNames.forEach(name => {
+          const count = allUpcomingBookings.filter(b => b.who.trim() === name).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-chip' + (activeTeamFilter === name ? ' active' : '');
+          btn.textContent = `${name} (${count})`;
+          btn.onclick = () => {
+            activeTeamFilter = activeTeamFilter === name ? '' : name;
+            renderAllBookingsView();
+          };
+          allFilterChips.appendChild(btn);
+        });
+      }
+
+      const query = allSearchInput.value.trim().toLowerCase();
+      const filtered = allUpcomingBookings.filter(b => {
+        if (activeTeamFilter && b.who.trim() !== activeTeamFilter) return false;
+        if (!query) return true;
+        return (
+          b.who.toLowerCase().includes(query) ||
+          (b.notes && b.notes.toLowerCase().includes(query)) ||
+          formatFullDate(b._start).includes(query)
+        );
+      });
+
+      if (!filtered.length) {
+        allBookingsList.innerHTML = `
+          <div class="empty-state">
+            <strong>${total === 0 ? 'Brak zaplanowanych prób' : 'Brak prób pasujących do filtra'}</strong>
+            <span>${total === 0 ? 'Salka jest wolna — przejdź do Kalendarza, aby wpisać pierwszą próbę.' : 'Wyczyść wyszukiwanie lub wybierz inny zespół.'}</span>
+          </div>
+        `;
+        return;
+      }
+
+      // Grupowanie po dniu rozpoczęcia
+      const groups = new Map();
+      filtered.forEach(b => {
+        const key = toDateInput(b._start);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(b);
+      });
+
+      const todayStr = toDateInput(new Date());
+      const tomorrowStr = toDateInput(addDays(new Date(), 1));
+
+      allBookingsList.innerHTML = '';
+      groups.forEach((items, dateKey) => {
+        const dayDate = parseDayStart(dateKey);
+        const groupEl = document.createElement('div');
+        groupEl.className = 'day-group';
+
+        let extraBadge = '';
+        if (dateKey === todayStr) extraBadge = '<span class="day-group-badge">DZISIAJ</span>';
+        else if (dateKey === tomorrowStr) extraBadge = '<span class="day-group-badge">JUTRO</span>';
+
+        groupEl.innerHTML = `
+          <div class="day-group-header">
+            <span class="day-group-title">${getFullPolishDayName(dayDate)} · ${formatFullDate(dayDate)}</span>
+            ${extraBadge}
+          </div>
+        `;
+
+        const listEl = document.createElement('div');
+        listEl.className = 'day-group-list';
+
+        items.forEach(b => {
+          const durHrs = ((b._end - b._start) / 3600000).toFixed(1).replace('.0', '');
+          const isCrossDay = toDateInput(b._start) !== toDateInput(b._end);
+          const timeText = isCrossDay
+            ? `${toTimeInput(b._start)} – ${toTimeInput(b._end)} (+1d)`
+            : `${toTimeInput(b._start)} – ${toTimeInput(b._end)}`;
+
+          const card = document.createElement('div');
+          card.className = 'rehearsal-card';
+          card.style.borderLeftColor = b.color || '#e11d48';
+
+          card.innerHTML = `
+            <div class="rehearsal-main">
+              <div class="rehearsal-top-row">
+                <span class="rehearsal-time-pill">${timeText}</span>
+                <span class="rehearsal-who">${escapeHtml(b.who)}</span>
+                <span class="rehearsal-dur">(${durHrs} h)</span>
+              </div>
+              ${b.notes ? `<div class="rehearsal-note">${escapeHtml(b.notes)}</div>` : ''}
+            </div>
+            <div class="rehearsal-actions">
+              <button type="button" class="jump-cal-btn">Pokaż w kalendarzu</button>
+              <button type="button" class="open-detail-btn">Szczegóły / Odwołaj</button>
+            </div>
+          `;
+
+          card.querySelector('.jump-cal-btn').onclick = () => {
+            currentWeekStart = getMonday(b._start);
+            setAppView('calendar');
+            loadWeekBookings();
+          };
+
+          card.querySelector('.open-detail-btn').onclick = () => {
+            openDetailModal(b);
+          };
+
+          listEl.appendChild(card);
+        });
+
+        groupEl.appendChild(listEl);
+        allBookingsList.appendChild(groupEl);
+      });
+    }
+
+    allSearchInput.addEventListener('input', renderAllBookingsView);
+
+    // Pobieranie rezerwacji dla aktualnego tygodnia w kalendarzu
+    async function loadWeekBookings() {
       const rangeStart = addDays(currentWeekStart, -7).toISOString();
       const rangeEnd = addDays(currentWeekStart, 30).toISOString();
 
@@ -1870,8 +2368,34 @@
       }));
 
       renderCalendar();
-      renderUpcomingAndChips();
+      renderRecentChips();
       refreshFormAvailability(true);
+    }
+
+    // Pobieranie WSZYSTKICH nadchodzących prób (bez limitu 30 dni)
+    async function loadAllUpcomingBookings() {
+      const nowIso = new Date().toISOString();
+
+      const { data, error } = await sb
+        .from('bookings')
+        .select('*')
+        .gte('end_time', nowIso)
+        .order('start_time', { ascending: true });
+
+      if (error) return;
+
+      allUpcomingBookings = (data || []).map(row => ({
+        ...row,
+        _start: new Date(row.start_time),
+        _end: new Date(row.end_time)
+      }));
+
+      renderAllBookingsView();
+      renderRecentChips();
+    }
+
+    async function loadBookings() {
+      await Promise.all([loadWeekBookings(), loadAllUpcomingBookings()]);
     }
 
     // Zapis nowej rezerwacji z obowiązkowym PIN-em i blokadą dni poprzednich
@@ -2012,15 +2536,15 @@
     // Nawigacja tygodniami
     document.getElementById('prevWeekBtn').onclick = () => {
       currentWeekStart = addDays(currentWeekStart, -7);
-      loadBookings();
+      loadWeekBookings();
     };
     document.getElementById('nextWeekBtn').onclick = () => {
       currentWeekStart = addDays(currentWeekStart, 7);
-      loadBookings();
+      loadWeekBookings();
     };
     document.getElementById('todayBtn').onclick = () => {
       currentWeekStart = getMonday(new Date());
-      loadBookings();
+      loadWeekBookings();
     };
 
     // Start aplikacji

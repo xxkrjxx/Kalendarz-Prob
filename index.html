@@ -330,6 +330,48 @@
       white-space: nowrap;
     }
 
+    body.is-dragging {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: ns-resize;
+    }
+
+    .selection-preview {
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.76rem;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 12;
+      transition: background 0.1s ease, border-color 0.1s ease;
+    }
+
+    .selection-preview.free {
+      background: rgba(34, 197, 94, 0.22);
+      border: 2px dashed #22c55e;
+      color: #dcfce7;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.18);
+    }
+
+    .selection-preview.conflict {
+      background: rgba(239, 68, 68, 0.28);
+      border: 2px dashed #f87171;
+      color: #fee2e2;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.22);
+    }
+
+    .selection-preview .booking-title {
+      color: inherit;
+    }
+
+    .selection-preview .booking-time {
+      color: inherit;
+      opacity: 0.9;
+    }
+
     /* Panel boczny (formularz + lista) */
     .sidebar {
       display: flex;
@@ -863,6 +905,8 @@
     let lastFetchedFormRange = '';
     let selectedColor = COLORS[0];
     let activeBooking = null;
+    let dragState = null;
+    let lastPointerType = 'mouse';
 
     // Elementy DOM
     const daysHeader = document.getElementById('daysHeader');
@@ -1247,7 +1291,122 @@
 
         availList.appendChild(listEl);
       }
+
+      renderCalendarSelection();
     }
+
+    // Podgląd aktualnie zaznaczonego terminu bezpośrednio na siatce kalendarza
+    function renderCalendarSelection() {
+      timelineGrid.querySelectorAll('.selection-preview').forEach(el => el.remove());
+
+      if (!startDate.value || !startTime.value || !endDate.value || !endTime.value) return;
+      if (isPastDateStr(startDate.value) || isPastDateStr(endDate.value)) return;
+
+      const s = parseLocal(startDate.value, startTime.value);
+      const en = parseLocal(endDate.value, endTime.value);
+      if (isNaN(s) || isNaN(en) || en <= s || (en - s) > 24 * 3600000) return;
+
+      const allKnown = formDayBookings.length ? formDayBookings : bookings;
+      const hasConflict = allKnown.some(b => s < b._end && en > b._start);
+      const isCrossDay = toDateInput(s) !== toDateInput(en);
+      const timeStr = isCrossDay
+        ? `${toTimeInput(s)} – ${toTimeInput(en)} (+1d)`
+        : `${toTimeInput(s)} – ${toTimeInput(en)}`;
+      const titleText = whoInput.value.trim() || 'Nowa próba';
+
+      const dayCols = timelineGrid.querySelectorAll('.day-col');
+      dayCols.forEach(col => {
+        const idx = Number(col.dataset.dayIndex);
+        if (isNaN(idx)) return;
+        const dayStart = addDays(currentWeekStart, idx);
+        const dayEnd = addDays(currentWeekStart, idx + 1);
+
+        if (s < dayEnd && en > dayStart) {
+          const visStart = s > dayStart ? s : dayStart;
+          const visEnd = en < dayEnd ? en : dayEnd;
+          const topPct = ((visStart - dayStart) / (dayEnd - dayStart)) * 100;
+          const heightPct = Math.max(1.8, ((visEnd - visStart) / (dayEnd - dayStart)) * 100);
+
+          const preview = document.createElement('div');
+          preview.className = 'selection-preview ' + (hasConflict ? 'conflict' : 'free');
+          preview.style.top = `${topPct}%`;
+          preview.style.height = `${heightPct}%`;
+          preview.innerHTML = `
+            <div class="booking-title">${escapeHtml(titleText)}${hasConflict ? ' (KOLIZJA)' : ''}</div>
+            <div class="booking-time">${timeStr}</div>
+          `;
+          col.appendChild(preview);
+        }
+      });
+    }
+
+    function getSnappedDateFromPointer(col, dayStart, clientY) {
+      const rect = col.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      const totalMins = Math.min(1440, Math.max(0, Math.round((ratio * 1440) / 15) * 15));
+      return new Date(dayStart.getTime() + totalMins * 60000);
+    }
+
+    whoInput.addEventListener('input', renderCalendarSelection);
+
+    window.addEventListener('pointermove', (ev) => {
+      if (!dragState) return;
+
+      const elUnder = document.elementFromPoint(ev.clientX, ev.clientY);
+      let targetCol = elUnder ? elUnder.closest('.day-col') : null;
+      if (!targetCol || targetCol.classList.contains('past-col')) {
+        targetCol = dragState.originCol;
+      }
+
+      const idx = Number(targetCol.dataset.dayIndex);
+      const targetDayStart = addDays(currentWeekStart, idx);
+      const currentTime = getSnappedDateFromPointer(targetCol, targetDayStart, ev.clientY);
+
+      if (Math.abs(ev.clientY - dragState.startY) > 6 || currentTime.getTime() !== dragState.anchorTime.getTime()) {
+        dragState.moved = true;
+      }
+
+      let selStart, selEnd;
+      if (currentTime >= dragState.anchorTime) {
+        selStart = dragState.anchorTime;
+        selEnd = new Date(Math.max(currentTime.getTime(), dragState.anchorTime.getTime() + 30 * 60000));
+      } else {
+        selStart = currentTime;
+        selEnd = dragState.anchorTime;
+      }
+
+      // Limit 24h
+      if ((selEnd - selStart) > 24 * 3600000) {
+        selEnd = new Date(selStart.getTime() + 24 * 3600000);
+      }
+
+      startDate.value = toDateInput(selStart);
+      startTime.value = toTimeInput(selStart);
+      endDate.value = toDateInput(selEnd);
+      endTime.value = toTimeInput(selEnd);
+
+      const sourceList = formDayBookings.length ? formDayBookings : bookings;
+      renderAvailabilityBox(sourceList);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!dragState) return;
+      const { moved, anchorTime } = dragState;
+      dragState = null;
+      document.body.classList.remove('is-dragging');
+
+      if (!moved) {
+        // Szybkie kliknięcie bez przeciągania = domyślna próba 3h
+        const clickedEnd = new Date(anchorTime.getTime() + 180 * 60000);
+        setFormRange(anchorTime, clickedEnd);
+      } else {
+        refreshFormAvailability(true);
+      }
+
+      if (!whoInput.value.trim()) {
+        whoInput.focus();
+      }
+    });
 
     // Renderowanie kalendarza
     function renderCalendar() {
@@ -1294,19 +1453,51 @@
 
         const col = document.createElement('div');
         col.className = 'day-col' + (isToday ? ' today-col' : '') + (isPast ? ' past-col' : '');
+        col.dataset.dayIndex = String(i);
         if (isPast) col.title = 'Dzień minął — dodawanie rezerwacji jest zablokowane';
 
-        // Kliknięcie w puste miejsce ustawia datę i godzinę w formularzu (tylko dla dziś i przyszłości)
-        col.addEventListener('click', (ev) => {
+        // Zaznaczanie myszką (klik + przeciągnięcie) z podglądem na żywo
+        col.addEventListener('pointerdown', (ev) => {
+          lastPointerType = ev.pointerType || 'mouse';
           if (isPast) return;
           if (ev.target.closest('.booking-block')) return;
-          const rect = col.getBoundingClientRect();
-          const ratio = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
-          const totalMins = Math.floor((ratio * 1440) / 30) * 30;
-          const clickedStart = new Date(dayStart.getTime() + totalMins * 60000);
-          const clickedEnd = new Date(clickedStart.getTime() + 180 * 60000);
-          setFormRange(clickedStart, clickedEnd);
-          whoInput.focus();
+          if (ev.pointerType === 'touch') return; // na telefonie zostawiamy płynne przewijanie + tap
+          if (ev.button !== 0) return;
+
+          ev.preventDefault();
+          const anchorTime = getSnappedDateFromPointer(col, dayStart, ev.clientY);
+          // Jeśli kliknięto idealnie na 24:00, cofnij o 30 min
+          const safeAnchor = anchorTime.getTime() >= dayEnd.getTime()
+            ? new Date(dayEnd.getTime() - 30 * 60000)
+            : anchorTime;
+
+          dragState = {
+            originCol: col,
+            anchorTime: safeAnchor,
+            startY: ev.clientY,
+            moved: false
+          };
+          document.body.classList.add('is-dragging');
+
+          const initialEnd = new Date(safeAnchor.getTime() + 30 * 60000);
+          startDate.value = toDateInput(safeAnchor);
+          startTime.value = toTimeInput(safeAnchor);
+          endDate.value = toDateInput(initialEnd);
+          endTime.value = toTimeInput(initialEnd);
+          renderAvailabilityBox(formDayBookings.length ? formDayBookings : bookings);
+        });
+
+        // Pojedyncze tapnięcie na ekranie dotykowym
+        col.addEventListener('click', (ev) => {
+          if (lastPointerType !== 'touch') return;
+          if (isPast) return;
+          if (ev.target.closest('.booking-block')) return;
+          const clickedStart = getSnappedDateFromPointer(col, dayStart, ev.clientY);
+          const safeStart = clickedStart.getTime() >= dayEnd.getTime()
+            ? new Date(dayEnd.getTime() - 30 * 60000)
+            : clickedStart;
+          const clickedEnd = new Date(safeStart.getTime() + 180 * 60000);
+          setFormRange(safeStart, clickedEnd);
         });
 
         // Czerwona linia aktualnej godziny
@@ -1351,6 +1542,8 @@
 
         timelineGrid.appendChild(col);
       }
+
+      renderCalendarSelection();
     }
 
     // Lista najbliższych prób + szybkie chipy zespołów

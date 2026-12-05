@@ -117,6 +117,7 @@
     .layout {
       display: grid;
       grid-template-columns: 1fr 370px;
+      align-items: start;
       gap: 20px;
       padding: 20px;
       max-width: 1600px;
@@ -184,10 +185,35 @@
     .day-head .day-num { font-size: 1.05rem; font-weight: 700; }
 
     .timeline-scroll {
-      height: 70vh;
-      min-height: 460px;
+      height: calc(100vh - 150px);
+      min-height: 520px;
+      max-height: calc(var(--hour-height) * 24);
       overflow-y: auto;
       position: relative;
+      scrollbar-width: thin;
+      scrollbar-color: #3a3a4a var(--surface);
+    }
+
+    .timeline-scroll::-webkit-scrollbar,
+    .upcoming-list::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .timeline-scroll::-webkit-scrollbar-track,
+    .upcoming-list::-webkit-scrollbar-track {
+      background: var(--surface);
+    }
+
+    .timeline-scroll::-webkit-scrollbar-thumb,
+    .upcoming-list::-webkit-scrollbar-thumb {
+      background: #3a3a4a;
+      border-radius: 4px;
+    }
+
+    .timeline-scroll::-webkit-scrollbar-thumb:hover,
+    .upcoming-list::-webkit-scrollbar-thumb:hover {
+      background: #525266;
     }
 
     .timeline-grid {
@@ -787,7 +813,7 @@
 
       <div id="cancelBox" class="cancel-box">
         <div id="pastLockNote" class="past-lock-note">
-          🔒 Ten termin należy do poprzedniego dnia — tylko do podglądu (brak możliwości odwołania).
+          Ten termin należy do poprzedniego dnia — tylko do podglądu (brak możliwości odwołania).
         </div>
         <div id="modalPinWrap" class="field">
           <label for="modalPinInput">Wpisz PIN, aby odwołać tę próbę</label>
@@ -1188,7 +1214,7 @@
       if (selectedInPast) {
         const warn = document.createElement('div');
         warn.className = 'blocked-past-warn';
-        warn.textContent = '🔒 Dni poprzednie są zablokowane — wybierz dzisiejszą lub przyszłą datę.';
+        warn.textContent = 'Dni poprzednie są zablokowane — wybierz dzisiejszą lub przyszłą datę.';
         availList.appendChild(warn);
       }
 
@@ -1213,7 +1239,7 @@
                 : formatRange(b._start, b._end));
 
           item.innerHTML = `
-            <span class="blocked-time">${isColliding ? '⚠' : '🔒'} ${timeLabel}</span>
+            <span class="blocked-time">${isColliding ? '!' : '●'} ${timeLabel}</span>
             <span class="blocked-who">${escapeHtml(b.who)}</span>
           `;
           listEl.appendChild(item);
